@@ -1,0 +1,662 @@
+// Bilingual strings: key -> [English, 日本語]
+// Params in {braces}. Money/percent params are formatted by fmtParam().
+
+const S = {
+  // ---------- App / start ----------
+  'app.title': ['TechBusinessSim', 'TechBusinessSim'],
+  'app.tagline': [
+    'A hands-on business simulator for engineers — learn entrepreneurship, management, finance, marketing and strategy by experimenting.',
+    'エンジニアのための体験型ビジネスシミュレーター。起業・マネジメント・財務・マーケティング・戦略を「実験」しながら学ぼう。',
+  ],
+  'start.choose': ['Choose a scenario', 'シナリオを選択'],
+  'start.seed': ['Random seed (same seed = same world, great for experiments)', '乱数シード（同じシード＝同じ世界。比較実験に便利）'],
+  'start.begin': ['Start company', '会社を設立する'],
+  'start.continue': ['Continue saved game', 'セーブデータから再開'],
+  'start.howto': ['How it works', '遊び方'],
+  'start.how1': ['Each turn is one month. Set price, marketing, engineering focus, salaries and hire your team.', '1ターン＝1ヶ月。価格・広告費・開発方針・給与水準を決め、チームを採用します。'],
+  'start.how2': ['Press “Forecast” to see where your current strategy leads in 12 months — before committing.', '「予測」で現在の戦略を続けた場合の12ヶ月後を事前に確認できます。'],
+  'start.how3': ['Run the month. Read the P&L and the Advisor, who explains what happened and why.', '月を進めたら損益計算書とアドバイザーを確認。何が起きたか・なぜかを解説します。'],
+  'start.how4': ['Made a bad call? Undo and try a different decision — the world is deterministic, so you can run real A/B experiments.', '失敗したら「元に戻す」で別の判断を試せます。世界は決定論的なので、本物のA/B実験ができます。'],
+  'start.how5': ['Every metric and event links to the Glossary, which explains the concept and the formula.', '各指標やイベントは用語集にリンクしており、概念と計算式を学べます。'],
+
+  'scenario.saas.name': ['B2B SaaS startup', 'B2B SaaS スタートアップ'],
+  'scenario.saas.desc': [
+    'A DevOps tool for companies. High price, low churn, sales matter. Venture-funded.',
+    '企業向けDevOpsツール。高単価・低解約率で営業が重要。VC資金調達あり。',
+  ],
+  'scenario.saas.goal': ['Reach $5M ARR within 60 months.', '60ヶ月以内にARR 500万ドルを達成。'],
+  'scenario.consumer.name': ['Consumer subscription app', '消費者向けサブスクアプリ'],
+  'scenario.consumer.desc': [
+    'A mobile habit-tracking app. Cheap, high churn, huge market, virality and marketing are everything.',
+    '習慣化モバイルアプリ。低単価・高解約率・巨大市場。バイラルと広告がすべて。',
+  ],
+  'scenario.consumer.goal': ['Reach 100,000 paying users within 48 months.', '48ヶ月以内に有料ユーザー10万人を達成。'],
+  'scenario.bootstrap.name': ['Bootstrapped indie dev tool', '自己資金のインディー開発ツール'],
+  'scenario.bootstrap.desc': [
+    'You alone, $25k in savings, no investors. Every dollar must come from customers.',
+    'あなた一人、貯金2.5万ドル、投資家なし。すべての資金は顧客から得る必要があります。',
+  ],
+  'scenario.bootstrap.goal': ['Reach $30k MRR while profitable within 48 months.', '48ヶ月以内に黒字でMRR 3万ドルを達成。'],
+  'scenario.months': ['{n} months', '{n}ヶ月'],
+  'scenario.startCash': ['Starting cash', '初期資金'],
+
+  // ---------- Header / actions ----------
+  'hdr.month': ['Month {n} / {max}', '{n}ヶ月目 / {max}'],
+  'act.next': ['Run next month ▶', '次の月へ ▶'],
+  'act.forecast': ['Forecast 12 months', '12ヶ月予測'],
+  'act.clearForecast': ['Hide forecast', '予測を隠す'],
+  'act.undo': ['↶ Undo month', '↶ 1ヶ月戻す'],
+  'act.new': ['New game', '新しいゲーム'],
+  'act.glossary': ['📖 Glossary', '📖 用語集'],
+  'act.close': ['Close', '閉じる'],
+  'act.lang': ['日本語', 'English'],
+  'act.continue': ['Keep playing', 'プレイを続ける'],
+  'act.restart': ['Start over', '最初からやり直す'],
+  'act.undoBankrupt': ['Undo last month', '1ヶ月前に戻る'],
+
+  // ---------- KPIs ----------
+  'kpi.cash': ['Cash', '現金'],
+  'kpi.mrr': ['MRR', 'MRR（月次収益）'],
+  'kpi.arr': ['ARR', 'ARR'],
+  'kpi.users': ['Customers', '顧客数'],
+  'kpi.profit': ['Monthly profit', '月次利益'],
+  'kpi.runway': ['Runway', 'ランウェイ'],
+  'kpi.runwayInf': ['∞ (profitable)', '∞（黒字）'],
+  'kpi.months': ['{n} mo', '{n}ヶ月'],
+  'kpi.valuation': ['Valuation', '企業価値'],
+  'kpi.stake': ['Your stake', 'あなたの持分'],
+  'kpi.quality': ['Product quality', 'プロダクト品質'],
+  'kpi.techDebt': ['Tech debt', '技術的負債'],
+  'kpi.morale': ['Team morale', 'チーム士気'],
+  'kpi.brand': ['Brand awareness', 'ブランド認知'],
+  'kpi.headcount': ['Headcount', '人数'],
+  'kpi.ltvCac': ['LTV : CAC', 'LTV : CAC'],
+  'kpi.churn': ['Monthly churn', '月次解約率'],
+  'kpi.vsLast': ['vs last month', '前月比'],
+
+  // ---------- Decisions ----------
+  'dec.title': ['Decisions', '意思決定'],
+  'dec.product': ['Product & pricing', 'プロダクトと価格'],
+  'dec.price': ['Price / customer / month', '価格（顧客1人・月額）'],
+  'dec.priceHint': ['Customers perceive the product as worth ≈ {value}. Price ratio {ratio}.', '顧客が感じる価値 ≈ {value}。価格比 {ratio}。'],
+  'dec.marketing': ['Marketing budget / month', '月間広告費'],
+  'dec.marketingHint': ['Paid ads have diminishing returns — doubling spend does not double leads.', '広告には収穫逓減があります。予算を2倍にしてもリードは2倍になりません。'],
+  'dec.focus': ['Engineering: features ⟷ debt paydown', '開発配分：新機能 ⟷ 負債返済'],
+  'dec.focusHint': ['{f}% new features / {d}% refactoring & reliability', '新機能 {f}% ／ リファクタリング・信頼性 {d}%'],
+  'dec.salary': ['Salary level vs market', '給与水準（市場比）'],
+  'dec.salaryHint': ['Higher pay raises morale and retention but burns cash.', '高い給与は士気と定着率を上げますが、現金を消費します。'],
+  'dec.team': ['Team', 'チーム'],
+  'dec.founder': ['You (founder): codes, sells and does support. No salary.', 'あなた（創業者）：開発・営業・サポートを兼任。給与なし。'],
+  'dec.payroll': ['Payroll: {amount}/mo', '人件費：{amount}/月'],
+  'dec.hireCost': ['Hire: one-time recruiting fee {fee}, salary {salary}/mo. Layoff: severance 1 month + morale hit.', '採用：採用費 {fee}（一時）、給与 {salary}/月。解雇：退職金1ヶ月分＋士気低下。'],
+  'role.eng': ['Engineers', 'エンジニア'],
+  'role.sales': ['Sales', '営業'],
+  'role.marketing': ['Marketers', 'マーケター'],
+  'role.support': ['Support', 'サポート'],
+  'role.eng.desc': ['Build features & pay down debt', '機能開発と負債返済'],
+  'role.sales.desc': ['Generate & close leads', 'リード獲得と成約'],
+  'role.marketing.desc': ['Content, brand, ad efficiency', 'コンテンツ・ブランド・広告効率'],
+  'role.support.desc': ['Keep customers happy (lower churn)', '顧客満足（解約率低下）'],
+  'role.support.load': ['Support load: {users} customers / capacity {cap}', 'サポート負荷：顧客 {users} ／ 対応能力 {cap}'],
+  'dec.finance': ['Financing', '資金調達'],
+  'dec.raise': ['Raise {round}', '{round} を調達'],
+  'dec.raiseDesc': ['Sell {dilution} of the company at a {pre} pre-money valuation → {amount}.', '企業価値 {pre}（プレマネー）で株式 {dilution} を売却 → {amount}。'],
+  'dec.dilution': ['Dilution', '希薄化率'],
+  'dec.odds': ['Estimated chance investors say yes: {odds}', '投資家が承諾する推定確率：{odds}'],
+  'dec.cooldown': ['Fundraising again possible in {n} month(s).', 'あと {n} ヶ月で再び資金調達できます。'],
+  'dec.pitch': ['Pitch investors', '投資家にピッチ'],
+  'dec.noRaise': ['No investors in this scenario — you are bootstrapping.', 'このシナリオに投資家はいません。自己資金経営です。'],
+  'dec.loan': ['Revenue-based loan', '売上連動型ローン'],
+  'dec.loanDesc': ['Borrow up to 6× MRR. 1%/month interest, repaid over 24 months. No dilution.', 'MRRの6倍まで借入可。月利1%、24ヶ月返済。株式の希薄化なし。'],
+  'dec.loanBtn': ['Borrow {amount}', '{amount} を借りる'],
+  'dec.loanNone': ['Not enough revenue to borrow yet.', 'まだ借入に必要な売上がありません。'],
+  'dec.capTable': ['Cap table', '資本政策（株主構成）'],
+  'dec.you': ['You', 'あなた'],
+
+  'round.preseed': ['Pre-seed', 'プレシード'],
+  'round.seed': ['Seed', 'シード'],
+  'round.seriesA': ['Series A', 'シリーズA'],
+  'round.seriesB': ['Series B', 'シリーズB'],
+  'round.seriesC': ['Series C', 'シリーズC'],
+  'round.seriesD': ['Series D', 'シリーズD'],
+  'round.accelerator': ['Accelerator', 'アクセラレーター'],
+
+  // ---------- Charts ----------
+  'chart.money': ['Money', 'お金'],
+  'chart.customers': ['Customers', '顧客'],
+  'chart.health': ['Product & team', 'プロダクトとチーム'],
+  'chart.unit': ['Unit economics', 'ユニットエコノミクス'],
+  'chart.forecastNote': ['Dashed = forecast if you keep current settings (no random events).', '破線＝現在の設定を続けた場合の予測（ランダムイベントなし）。'],
+  'chart.month': ['Month', '月'],
+  'chart.table': ['Show table', '表で見る'],
+  'chart.hideTable': ['Hide table', '表を隠す'],
+  's.cash': ['Cash', '現金'],
+  's.mrr': ['MRR', 'MRR'],
+  's.costs': ['Costs', 'コスト'],
+  's.users': ['Customers', '顧客数'],
+  's.newUsers': ['New', '新規'],
+  's.churned': ['Churned', '解約'],
+  's.quality': ['Quality', '品質'],
+  's.techDebt': ['Tech debt', '技術的負債'],
+  's.morale': ['Morale', '士気'],
+  's.brand': ['Brand', 'ブランド'],
+  's.ltv': ['LTV', 'LTV'],
+  's.cac': ['CAC', 'CAC'],
+
+  // ---------- Report ----------
+  'rep.title': ['Last month’s P&L', '先月の損益計算書'],
+  'rep.none': ['Run your first month to see the P&L.', '最初の月を進めると損益計算書が表示されます。'],
+  'rep.revenue': ['Revenue', '売上'],
+  'rep.payroll': ['Payroll', '人件費'],
+  'rep.infra': ['Cloud infrastructure', 'クラウドインフラ'],
+  'rep.overhead': ['Office, tools, overhead', 'オフィス・ツール・諸経費'],
+  'rep.marketing': ['Marketing', '広告宣伝費'],
+  'rep.oneTime': ['One-time (hiring, legal, …)', '一時費用（採用・法務等）'],
+  'rep.loanCost': ['Loan repayment + interest', 'ローン返済＋利息'],
+  'rep.profit': ['Net profit / loss', '純利益／損失'],
+  'rep.funnel': ['Funnel: {leads} leads → {newUsers} new customers; {churned} churned.', 'ファネル：リード {leads} → 新規顧客 {newUsers}、解約 {churned}。'],
+  'rep.grossMargin': ['Gross margin', '粗利率'],
+
+  // ---------- Advisor ----------
+  'adv.title': ['Advisor', 'アドバイザー'],
+  'adv.empty': ['Make your decisions and run the first month. I will comment on what happens.', '意思決定をして最初の月を進めてください。結果を解説します。'],
+  'adv.learn': ['Learn →', '学ぶ →'],
+  'adv.runwayCritical': ['Only {n} months of runway left. Cut costs, raise money or reach profitability now.', 'ランウェイ残り {n} ヶ月。今すぐコスト削減・資金調達・黒字化を。'],
+  'adv.runwayLow': ['Runway is {n} months. Fundraising takes time — start before you are desperate.', 'ランウェイ {n} ヶ月。資金調達は時間がかかるので、追い詰められる前に始めましょう。'],
+  'adv.profitable': ['You are profitable — “default alive”. You control your own destiny.', '黒字です（Default Alive）。会社の運命を自分で決められます。'],
+  'adv.ltvCacBad': ['LTV:CAC is {r}. Each customer costs more to acquire than they will ever pay you.', 'LTV:CACが {r}。顧客獲得コストが顧客生涯価値を上回っています。'],
+  'adv.ltvCacWarn': ['LTV:CAC is {r}. Healthy SaaS aims for ≥ 3.', 'LTV:CACが {r}。健全なSaaSは3以上が目安です。'],
+  'adv.ltvCacGood': ['LTV:CAC is {r} — efficient growth. You could afford to spend more on acquisition.', 'LTV:CACが {r}。効率的な成長です。獲得投資を増やす余地があります。'],
+  'adv.payback': ['CAC payback is {n} months — cash comes back slowly.', 'CAC回収期間が {n} ヶ月。投資回収に時間がかかっています。'],
+  'adv.churnHigh': ['Churn is {c}/month — you are filling a leaky bucket. Check price, quality and support.', '月次解約率 {c}。穴の空いたバケツです。価格・品質・サポートを見直しましょう。'],
+  'adv.underpriced': ['Price is far below perceived value ({ratio}). You may be leaving money on the table.', '価格が知覚価値を大きく下回っています（{ratio}）。収益を取りこぼしているかも。'],
+  'adv.overpriced': ['Price is above perceived value ({ratio}). Conversions drop and churn rises.', '価格が知覚価値を上回っています（{ratio}）。成約率が下がり解約率が上がります。'],
+  'adv.supportOverload': ['Support is overloaded ({load}). Unhappy customers churn.', 'サポートが過負荷（{load}）。不満を持った顧客が解約します。'],
+  'adv.debtHigh': ['Tech debt is {d}. Engineers slow down and outages become likely.', '技術的負債が {d}。開発速度が落ち、障害が起きやすくなります。'],
+  'adv.outage': ['An outage hit customers this month. Reliability work is product work.', '今月は障害が発生しました。信頼性への投資もプロダクト開発です。'],
+  'adv.moraleLow': ['Morale is {m}. People will start quitting. Look at pay, workload and debt.', '士気が {m}。退職者が出始めます。給与・業務量・負債を見直しましょう。'],
+  'adv.grossMargin': ['Gross margin is only {g}. Infra costs per customer are eating revenue.', '粗利率がわずか {g}。顧客あたりのインフラコストが売上を圧迫しています。'],
+  'adv.burnMultipleBad': ['Burn multiple is {b}: you burn {b} dollars for each dollar of new ARR.', 'バーンマルチプルが {b}：新規ARR 1ドルあたり {b} ドルを消費しています。'],
+  'adv.burnMultipleGood': ['Burn multiple is {b} — very capital-efficient growth.', 'バーンマルチプルが {b}。非常に資本効率の良い成長です。'],
+  'adv.ruleOf40': ['Rule of 40 score: {s}. (Growth % + profit margin %)', 'Rule of 40 スコア：{s}（成長率％＋利益率％）'],
+  'adv.brooks': ['With {n} engineers, communication overhead is real. Adding people adds less each time.', 'エンジニア {n} 人。コミュニケーションコストが増え、増員の効果は逓減します。'],
+  'adv.saturation': ['You have {p} of the addressable market. Growth will slow as it saturates.', '獲得可能市場の {p} を獲得済み。飽和に近づくと成長は鈍化します。'],
+  'adv.noLeads': ['Very few leads ({n}). Without marketing, sales or brand, nobody finds you.', 'リードがほとんどありません（{n}）。マーケティング・営業・ブランドなしでは誰にも見つけてもらえません。'],
+  'adv.lowQuality': ['Quality is {q}. Customers don’t yet love the product — focus on product-market fit.', '品質が {q}。まだ顧客に愛されていません。PMF（プロダクトマーケットフィット）に集中しましょう。'],
+  'adv.growthGood': ['MRR is growing {g}/month. Investors love this.', 'MRRが月 {g} で成長中。投資家が好む数字です。'],
+
+  // ---------- Log ----------
+  'log.title': ['Company log', '会社の記録'],
+  'log.month': ['M{n}', '{n}月目'],
+  'log.layoff': ['Laid off {n} {role}. Morale dropped.', '{role} を {n} 人解雇。士気が低下。'],
+  'log.quit': ['{n} {role} quit due to low morale.', '士気低下により {role} が {n} 人退職。'],
+  'log.raised': ['Closed {round}: {amount} at {pre} pre-money ({dilution} dilution).', '{round} 完了：プレマネー {pre} で {amount} 調達（希薄化 {dilution}）。'],
+  'log.raiseFailed': ['{round} pitch failed — investors passed (odds were {odds}). Try again in 3 months.', '{round} のピッチ失敗。投資家に見送られました（確率 {odds}）。3ヶ月後に再挑戦可能。'],
+  'log.loan': ['Took a loan of {amount}.', '{amount} を借入。'],
+  'log.outage': ['Major outage! (tech debt {debt}) Customers churned and brand suffered.', '大規模障害発生！（技術的負債 {debt}）顧客が解約し、ブランドが毀損。'],
+  'log.bankrupt': ['Out of cash. The company is bankrupt.', '資金が尽き、会社は倒産しました。'],
+  'log.goal': ['🎉 Goal reached!', '🎉 目標達成！'],
+  'log.coverupFound': ['The breach was discovered by journalists. Trust collapsed.', '情報漏洩が記者に暴かれ、信頼が崩壊しました。'],
+  'log.fined': ['Regulators fined you for non-compliance.', 'コンプライアンス違反で規制当局から罰金を科されました。'],
+  'log.start': ['Company founded. Good luck!', '会社を設立しました。健闘を祈ります！'],
+
+  // ---------- End screens ----------
+  'end.bankrupt.title': ['Bankrupt 💸', '倒産 💸'],
+  'end.bankrupt.body': [
+    'You ran out of cash in month {n}. Most startups die this way — not from competition, but from running out of runway. Undo and try a different strategy, or start over.',
+    '{n}ヶ月目に資金が尽きました。多くのスタートアップは競合ではなく、ランウェイ切れで倒れます。前の月に戻って別の戦略を試すか、最初からやり直しましょう。',
+  ],
+  'end.won.title': ['Goal reached! 🎉', '目標達成！🎉'],
+  'end.won.body': ['You hit the goal in month {n}. Your stake is worth {stake}.', '{n}ヶ月目に目標を達成しました。あなたの持分の価値は {stake} です。'],
+  'end.ended.title': ['Time is up ⏱', 'タイムアップ ⏱'],
+  'end.ended.body': ['The simulation period is over. Your stake is worth {stake}. Goal reached: {goal}.', 'シミュレーション期間が終了しました。持分価値は {stake}。目標達成：{goal}。'],
+  'end.yes': ['yes', 'はい'],
+  'end.no': ['no', 'いいえ'],
+  'end.stats': ['Final: MRR {mrr} · Customers {users} · Valuation {val} · Ownership {share}', '最終結果：MRR {mrr} ・顧客数 {users} ・企業価値 {val} ・持分 {share}'],
+
+  // ---------- Events ----------
+  'event.label': ['Decision needed', '意思決定が必要です'],
+  'event.enterpriseDeal.title': ['A big customer wants a custom feature', '大口顧客がカスタム機能を要求'],
+  'event.enterpriseDeal.body': [
+    'An enterprise prospect offers a large upfront payment if you build a one-off feature only they need. It is quick money, but bespoke code tends to rot.',
+    '大企業の見込み客が、自社専用の機能を作れば大きな前払いをすると提案。手早く現金が入りますが、特注コードは腐りやすいものです。',
+  ],
+  'event.enterpriseDeal.choice0': ['Take the deal (cash now, more tech debt)', '受ける（今すぐ現金、技術的負債増）'],
+  'event.enterpriseDeal.choice1': ['Decline and stay focused', '断ってフォーカスを保つ'],
+  'event.enterpriseDeal.choice0.result': ['You took the custom deal. Cash in, debt up.', 'カスタム案件を受注。現金増、負債増。'],
+  'event.enterpriseDeal.choice1.result': ['You declined. The team appreciates the focus.', '辞退しました。チームはフォーカスを評価。'],
+
+  'event.competitorLaunch.title': ['A well-funded competitor launches', '資金豊富な競合が参入'],
+  'event.competitorLaunch.body': [
+    'A competitor just raised a big round and launched a similar product with lots of noise. How do you respond?',
+    '競合が大型調達を発表し、類似製品を大々的にローンチ。どう対応しますか？',
+  ],
+  'event.competitorLaunch.choice0': ['Cut price by 20%', '価格を20%下げる'],
+  'event.competitorLaunch.choice1': ['Out-build them: shift focus to features', '開発で勝つ：新機能に注力'],
+  'event.competitorLaunch.choice2': ['Ignore it', '無視する'],
+  'event.competitorLaunch.choice0.result': ['You cut prices. Watch your margins and LTV.', '値下げしました。利益率とLTVに注意。'],
+  'event.competitorLaunch.choice1.result': ['You doubled down on product differentiation.', 'プロダクトの差別化に注力しました。'],
+  'event.competitorLaunch.choice2.result': ['You ignored them. Some customers got curious and left.', '無視した結果、一部の顧客が流出しました。'],
+
+  'event.viralPost.title': ['You hit the front page!', 'ニュースサイトのトップに掲載！'],
+  'event.viralPost.body': [
+    'A blog post about your product is trending on a big tech news site. A flood of traffic is coming.',
+    'あなたのプロダクトの記事が大手テックニュースで話題に。大量のトラフィックが押し寄せます。',
+  ],
+  'event.viralPost.choice0': ['Spend $5k to scale servers and onboard properly', '5,000ドルでサーバー増強とオンボーディング整備'],
+  'event.viralPost.choice1': ['Ride it as-is', 'そのまま乗り切る'],
+  'event.viralPost.choice0.result': ['Smooth launch. Lots of new leads and a brand boost.', 'スムーズに対応。多くのリードとブランド向上を獲得。'],
+  'event.viralPost.choice1.result': ['Servers creaked, but many people signed up.', 'サーバーは悲鳴を上げましたが、多くの登録がありました。'],
+
+  'event.poached.title': ['Big Tech is poaching your best engineer', '大手テック企業がエースを引き抜き'],
+  'event.poached.body': [
+    'Your strongest engineer has an offer with a much higher salary. Losing them hurts velocity and the team’s knowledge.',
+    '最も優秀なエンジニアが高額オファーを受けました。失えば開発速度とチームの知識が損なわれます。',
+  ],
+  'event.poached.choice0': ['Counter-offer ($25k retention bonus)', 'カウンターオファー（引き留めボーナス2.5万ドル）'],
+  'event.poached.choice1': ['Let them go', '送り出す'],
+  'event.poached.choice0.result': ['They stayed. Others noticed the special deal, though.', '残ってくれました。ただ他のメンバーは特別待遇に気付いています。'],
+  'event.poached.choice1.result': ['They left. Knowledge walked out the door.', '退職しました。知識も一緒に去りました。'],
+
+  'event.rewrite.title': ['“Let’s rewrite it from scratch!”', '「ゼロから書き直そう！」'],
+  'event.rewrite.body': [
+    'Tech debt is painful. An engineer proposes a full rewrite in a shiny new language. Others suggest incremental refactoring.',
+    '技術的負債がつらい状況。あるエンジニアが新しい言語での全面書き直しを提案。他のメンバーは段階的リファクタリングを推します。',
+  ],
+  'event.rewrite.choice0': ['Full rewrite (big debt reduction, months of slowdown)', '全面書き直し（負債大幅減、数ヶ月の停滞）'],
+  'event.rewrite.choice1': ['Incremental refactor', '段階的リファクタリング'],
+  'event.rewrite.choice2': ['No time, keep shipping', '時間がない、出荷を続ける'],
+  'event.rewrite.choice0.result': ['The rewrite began. Features froze and some regressions slipped in.', '書き直し開始。機能開発が止まり、いくつかの退行も発生。'],
+  'event.rewrite.choice1.result': ['Steady refactoring improved the codebase.', '着実なリファクタリングでコードベースが改善。'],
+  'event.rewrite.choice2.result': ['The team is frustrated by the mess.', 'チームは混乱したコードに不満を募らせています。'],
+
+  'event.breach.title': ['Security breach', 'セキュリティインシデント'],
+  'event.breach.body': [
+    'An attacker exploited an old, unpatched endpoint. Some customer data may have been exposed.',
+    '攻撃者が古い未修正のエンドポイントを悪用。顧客データの一部が漏洩した可能性があります。',
+  ],
+  'event.breach.choice0': ['Disclose transparently, fix and pay for audits', '誠実に公表し、修正と監査を実施'],
+  'event.breach.choice1': ['Keep quiet and hope nobody notices', '黙って誰も気づかないことを祈る'],
+  'event.breach.choice0.result': ['You disclosed. Painful, but customers respected the honesty.', '公表しました。痛手ですが、顧客は誠実さを評価しました。'],
+  'event.breach.choice1.result': ['You kept quiet…', '黙っていることにしました…'],
+
+  'event.accelerator.title': ['Accelerator offer', 'アクセラレーターからのオファー'],
+  'event.accelerator.body': [
+    'A top accelerator offers $125k for 7% of your company, plus mentorship and a demo day.',
+    '有名アクセラレーターが、7%の株式と引き換えに12.5万ドルとメンタリング・デモデーを提供すると提案。',
+  ],
+  'event.accelerator.choice0': ['Accept ($125k for 7%)', '受け入れる（7%で12.5万ドル）'],
+  'event.accelerator.choice1': ['Decline, keep the equity', '断って株式を守る'],
+  'event.accelerator.choice0.result': ['You joined the accelerator. Cash and credibility up.', 'アクセラレーターに参加。資金と信用が向上。'],
+  'event.accelerator.choice1.result': ['You kept 100% of your equity — for now.', '今のところ株式を100%保持しています。'],
+
+  'event.recession.title': ['Economic downturn', '景気後退'],
+  'event.recession.body': [
+    'A recession hits. Customers cut budgets, deals take longer, and investors get cautious for the next 6 months.',
+    '景気後退が到来。今後6ヶ月、顧客は予算を削り、商談は長引き、投資家は慎重になります。',
+  ],
+  'event.recession.choice0': ['Cut marketing in half to extend runway', '広告費を半減しランウェイを延ばす'],
+  'event.recession.choice1': ['Stay the course', '方針を維持する'],
+  'event.recession.choice0.result': ['You tightened the belt.', '支出を引き締めました。'],
+  'event.recession.choice1.result': ['You kept investing through the downturn.', '不況下でも投資を継続しました。'],
+
+  'event.burnout.title': ['The team is burning out', 'チームが燃え尽きかけている'],
+  'event.burnout.body': [
+    'People are working late every night. Mistakes are creeping in and someone cried in a standup.',
+    'メンバーは毎晩遅くまで働いています。ミスが増え、朝会で泣き出す人もいました。',
+  ],
+  'event.burnout.choice0': ['Mandatory week off for everyone', '全員に1週間の強制休暇'],
+  'event.burnout.choice1': ['Push through the deadline', '締め切りまで押し切る'],
+  'event.burnout.choice0.result': ['The team came back refreshed.', 'チームはリフレッシュして戻ってきました。'],
+  'event.burnout.choice1.result': ['You shipped, but people are exhausted.', '出荷はできましたが、メンバーは疲弊しています。'],
+
+  'event.priceComplaint.title': ['Customers are complaining about price', '顧客から価格への不満'],
+  'event.priceComplaint.body': [
+    'Churn is high and exit surveys say “too expensive for what it does”.',
+    '解約率が高く、解約アンケートでは「機能の割に高すぎる」との声。',
+  ],
+  'event.priceComplaint.choice0': ['Lower the price by 15%', '価格を15%下げる'],
+  'event.priceComplaint.choice1': ['Hold the price, improve the product instead', '価格を維持し、プロダクト改善で応える'],
+  'event.priceComplaint.choice0.result': ['You lowered the price.', '値下げしました。'],
+  'event.priceComplaint.choice1.result': ['You held the price. A few more customers left.', '価格を維持。さらに数人の顧客が離れました。'],
+
+  'event.openSource.title': ['An open-source clone appears', 'オープンソースのクローンが登場'],
+  'event.openSource.body': [
+    'A popular open-source project now does 70% of what you do, for free.',
+    '人気のオープンソースプロジェクトが、あなたの製品の70%を無料で実現しています。',
+  ],
+  'event.openSource.choice0': ['Go open-core: open-source your core, charge for the rest', 'オープンコア化：コアを公開し、他を有料に'],
+  'event.openSource.choice1': ['Compete on enterprise features (hire contractors)', 'エンタープライズ機能で勝負（外注を活用）'],
+  'event.openSource.choice0.result': ['Open-core boosted adoption and goodwill.', 'オープンコア化で普及と好感度が向上。'],
+  'event.openSource.choice1.result': ['You built features the clone lacks.', 'クローンにない機能を開発しました。'],
+
+  'event.appStoreFeature.title': ['Featured in the App Store!', 'App Storeで特集されました！'],
+  'event.appStoreFeature.body': [
+    'Your app is featured on the front page this month. Expect a huge spike in installs.',
+    '今月、アプリがトップページで特集されます。インストール数の急増が見込まれます。',
+  ],
+  'event.appStoreFeature.choice0': ['Pre-scale infrastructure ($8k)', 'インフラを事前増強（8,000ドル）'],
+  'event.appStoreFeature.choice1': ['Hope the servers hold', 'サーバーが耐えることを祈る'],
+  'event.appStoreFeature.choice0.result': ['Smooth sailing — a wave of new users.', '順調に対応し、新規ユーザーが大量流入。'],
+  'event.appStoreFeature.choice1.result': ['The app crashed under load. Many first impressions were bad.', '負荷でアプリがクラッシュ。多くの第一印象が悪化。'],
+
+  'event.starCandidate.title': ['A star engineer wants to join', 'スターエンジニアが入社を希望'],
+  'event.starCandidate.body': [
+    'A brilliant engineer wants to join for a normal salary plus 1% equity. They would boost the whole team.',
+    '優秀なエンジニアが、通常の給与＋株式1%で入社を希望。チーム全体を底上げしてくれそうです。',
+  ],
+  'event.starCandidate.choice0': ['Hire with 1% equity', '株式1%で採用'],
+  'event.starCandidate.choice1': ['Pass', '見送る'],
+  'event.starCandidate.choice0.result': ['They joined and raised the bar for everyone.', '入社し、チーム全体の水準を引き上げました。'],
+  'event.starCandidate.choice1.result': ['You passed on the candidate.', '採用を見送りました。'],
+
+  'event.partnership.title': ['Platform partnership offer', 'プラットフォーム提携の提案'],
+  'event.partnership.body': [
+    'A big platform offers to list you in their marketplace. It needs two months of integration work.',
+    '大手プラットフォームがマーケットプレイスへの掲載を提案。統合作業に2ヶ月かかります。',
+  ],
+  'event.partnership.choice0': ['Build the integration', '統合を開発する'],
+  'event.partnership.choice1': ['Not now', '今はやめておく'],
+  'event.partnership.choice0.result': ['The integration opened a new acquisition channel.', '統合により新たな顧客獲得チャネルが開けました。'],
+  'event.partnership.choice1.result': ['You stayed focused on your own roadmap.', '自社のロードマップに集中しました。'],
+
+  'event.compliance.title': ['Compliance requirements', 'コンプライアンス要件'],
+  'event.compliance.body': [
+    'Larger customers ask about data-protection compliance and security certification. It costs money and engineering time.',
+    '大口顧客がデータ保護規制への準拠やセキュリティ認証について質問してきます。費用と開発時間がかかります。',
+  ],
+  'event.compliance.choice0': ['Get compliant ($20k + engineering time)', '準拠する（2万ドル＋開発時間）'],
+  'event.compliance.choice1': ['Skip it for now', '今は見送る'],
+  'event.compliance.choice0.result': ['You are compliant — enterprise deals got easier.', '準拠完了。大企業との商談が進めやすくなりました。'],
+  'event.compliance.choice1.result': ['You skipped compliance.', 'コンプライアンス対応を見送りました。'],
+
+  // ---------- Glossary ----------
+  'gloss.title': ['Glossary — business concepts for engineers', '用語集 — エンジニアのためのビジネス概念'],
+  'gloss.formula': ['Formula', '計算式'],
+  'gloss.now': ['Your company now', '現在のあなたの会社'],
+  'gloss.search': ['Search…', '検索…'],
+};
+
+// ---------- Concepts (glossary entries) ----------
+export const CONCEPTS = {
+  mrr: {
+    name: ['MRR / ARR', 'MRR / ARR'],
+    body: [
+      'Monthly Recurring Revenue: predictable subscription revenue per month. ARR = MRR × 12. Recurring revenue is valued far higher than one-off sales because it compounds.',
+      '月次経常収益。毎月見込める定期収益です。ARR＝MRR×12。積み上がっていくため、単発売上より高く評価されます。',
+    ],
+    formula: 'MRR = customers × price',
+  },
+  churn: {
+    name: ['Churn', 'チャーン（解約率）'],
+    body: [
+      'The share of customers who cancel each month. 5% monthly churn means losing ~46% of customers per year. Growth = new customers − churned; high churn caps your size no matter how much you spend.',
+      '毎月解約する顧客の割合。月5%の解約は年間約46%の顧客喪失を意味します。成長＝新規−解約なので、解約率が高いといくら投資しても規模が頭打ちになります。',
+    ],
+    formula: 'churn = churned / customers at start of month',
+  },
+  cac: {
+    name: ['CAC — Customer Acquisition Cost', 'CAC（顧客獲得コスト）'],
+    body: [
+      'All sales & marketing spend (ads + sales and marketing salaries) divided by new customers acquired.',
+      '営業・マーケティングにかかった全費用（広告費＋営業とマーケターの人件費）を新規顧客数で割ったもの。',
+    ],
+    formula: 'CAC = (marketing + sales & marketing payroll) / new customers',
+  },
+  ltv: {
+    name: ['LTV — Lifetime Value', 'LTV（顧客生涯価値）'],
+    body: [
+      'Gross profit a customer generates over their lifetime. Average lifetime ≈ 1 / churn months, so halving churn doubles LTV.',
+      '顧客が生涯にもたらす粗利。平均継続期間 ≈ 1／解約率（月）なので、解約率を半分にするとLTVは2倍になります。',
+    ],
+    formula: 'LTV = price × gross margin / monthly churn',
+  },
+  ltvCac: {
+    name: ['LTV : CAC ratio', 'LTV : CAC 比率'],
+    body: [
+      'Unit economics in one number. < 1: you lose money on every customer. ≈ 3: healthy. > 5: you are probably under-investing in growth.',
+      'ユニットエコノミクスを一つで表す指標。1未満：顧客ごとに赤字。約3：健全。5超：成長への投資不足の可能性。',
+    ],
+    formula: 'LTV / CAC',
+  },
+  payback: {
+    name: ['CAC payback period', 'CAC回収期間'],
+    body: [
+      'Months until a customer’s gross profit repays what it cost to acquire them. Shorter payback means growth needs less cash.',
+      '顧客の粗利で獲得コストを回収するまでの月数。短いほど少ない資金で成長できます。',
+    ],
+    formula: 'payback = CAC / (price × gross margin)',
+  },
+  burn: {
+    name: ['Burn rate', 'バーンレート'],
+    body: [
+      'Net cash lost per month. Gross burn is total spend; net burn is spend minus revenue.',
+      '毎月失われる正味の現金。グロスバーンは総支出、ネットバーンは支出−売上。',
+    ],
+    formula: 'net burn = costs − revenue',
+  },
+  runway: {
+    name: ['Runway', 'ランウェイ'],
+    body: [
+      'How many months until cash hits zero at the current burn. Raising money typically takes 3–6 months, so start with ≥ 9 months left.',
+      '現在のバーンレートで現金が尽きるまでの月数。資金調達には通常3〜6ヶ月かかるため、残り9ヶ月以上あるうちに始めましょう。',
+    ],
+    formula: 'runway = cash / net burn',
+  },
+  grossMargin: {
+    name: ['Gross margin', '粗利率'],
+    body: [
+      'Revenue left after the direct cost of serving customers (here: cloud infrastructure). Software businesses aim for 70–85%. Tech debt makes infrastructure less efficient.',
+      '顧客へのサービス提供に直接かかる費用（ここではクラウドインフラ）を引いた後に残る売上の割合。ソフトウェア企業は70〜85%が目安。技術的負債はインフラ効率を下げます。',
+    ],
+    formula: 'GM = (revenue − infra) / revenue',
+  },
+  elasticity: {
+    name: ['Price elasticity & value-based pricing', '価格弾力性と価値ベース価格設定'],
+    body: [
+      'Demand reacts to price relative to perceived value. Engineers tend to underprice. Raising price can increase revenue if you lose fewer customers than the price gain — experiment and measure!',
+      '需要は知覚価値に対する価格に反応します。エンジニアは安くしがち。値上げで失う顧客より単価上昇の効果が大きければ売上は増えます。実験して測定しましょう！',
+    ],
+    formula: 'price ratio = price / perceived value (value grows with quality)',
+  },
+  techDebt: {
+    name: ['Technical debt', '技術的負債'],
+    body: [
+      'Shortcuts taken to ship faster. Like financial debt it accrues interest: slower development, more outages, higher infra cost. Paying it down is an investment, not a waste.',
+      '速く出荷するための近道。金融の借金のように利子が付きます：開発速度の低下、障害の増加、インフラコストの上昇。返済は無駄ではなく投資です。',
+    ],
+    formula: 'productivity × (1 − 0.6 × debt%)',
+  },
+  brooks: {
+    name: ['Brooks’s law', 'ブルックスの法則'],
+    body: [
+      '“Adding manpower to a late software project makes it later.” Communication paths grow ~n², so each extra engineer adds less output.',
+      '「遅れているソフトウェアプロジェクトへの要員追加は、さらに遅らせる」。コミュニケーション経路は約n²で増えるため、1人あたりの生産性は低下します。',
+    ],
+    formula: 'output ∝ engineers / (1 + 0.025 × engineers)',
+  },
+  dilution: {
+    name: ['Equity & dilution', '株式と希薄化'],
+    body: [
+      'Selling shares to investors gives you cash but shrinks your ownership. 20% of a $10M company ($2M) beats 100% of a company that died. Dilution compounds across rounds.',
+      '投資家に株式を売ると資金を得られますが、持分は減ります。1,000万ドルの会社の20%（200万ドル）は、潰れた会社の100%より価値があります。希薄化はラウンドごとに累積します。',
+    ],
+    formula: 'post-money = pre-money + investment; investor share = investment / post-money',
+  },
+  valuation: {
+    name: ['Valuation & revenue multiples', '企業価値と売上倍率'],
+    body: [
+      'Startups are valued as a multiple of ARR. The multiple depends mostly on growth rate: fast-growing companies get much higher multiples.',
+      'スタートアップはARRの倍数で評価されます。倍率は主に成長率で決まり、急成長企業ほど高い倍率がつきます。',
+    ],
+    formula: 'valuation ≈ ARR × multiple(growth, quality, brand)',
+  },
+  ruleOf40: {
+    name: ['Rule of 40', 'Rule of 40'],
+    body: [
+      'A software company’s annual growth rate plus profit margin should exceed 40%. It captures the trade-off between growing fast and being profitable.',
+      'ソフトウェア企業の年間成長率＋利益率は40%を超えるべき、という経験則。急成長と収益性のトレードオフを表します。',
+    ],
+    formula: 'annual growth % + profit margin %',
+  },
+  burnMultiple: {
+    name: ['Burn multiple', 'バーンマルチプル'],
+    body: [
+      'How much cash you burn to add $1 of ARR. < 1 is amazing, 1–2 good, > 3 suspect. Measures capital efficiency.',
+      '1ドルのARRを増やすのに消費する現金。1未満は素晴らしい、1〜2は良好、3超は要注意。資本効率の指標です。',
+    ],
+    formula: 'net burn / net new ARR',
+  },
+  pmf: {
+    name: ['Product-market fit', 'プロダクトマーケットフィット（PMF）'],
+    body: [
+      'When a product satisfies a strong market demand: word of mouth, low churn, customers pulling the product from you. Before PMF, focus on product; after it, scale go-to-market.',
+      '製品が強い市場ニーズを満たしている状態：口コミが広がり、解約が少なく、顧客が自ら製品を求めてきます。PMF前はプロダクトに集中し、達成後に販売を拡大します。',
+    ],
+    formula: 'signals: low churn, organic growth, high quality',
+  },
+  defaultAlive: {
+    name: ['Default alive vs default dead', 'Default Alive と Default Dead'],
+    body: [
+      'If you keep current revenue growth and expenses, do you reach profitability before running out of money? If not, you are “default dead” and must change something now.',
+      '現在の売上成長と支出を続けた場合、資金が尽きる前に黒字化できるか？できないなら「Default Dead」であり、今すぐ何かを変える必要があります。',
+    ],
+    formula: 'Use Forecast: does cash stay above 0?',
+  },
+  competition: {
+    name: ['Competitive strategy', '競争戦略'],
+    body: [
+      'You can compete on price (cost leadership) or on differentiation. Price wars hurt everyone’s margins; startups usually win by being better for a niche.',
+      'コストリーダーシップ（価格）か差別化で戦います。価格競争は全員の利益を損ないます。スタートアップは通常、特定のニッチで「より良い」ことで勝ちます。',
+    ],
+    formula: '—',
+  },
+  retention: {
+    name: ['Employee retention', '人材の定着'],
+    body: [
+      'Replacing an engineer costs months of productivity and lost knowledge. Morale depends on pay, workload, a healthy codebase and momentum.',
+      'エンジニアの入れ替えは数ヶ月分の生産性と知識の喪失を伴います。士気は給与・業務量・健全なコードベース・勢いで決まります。',
+    ],
+    formula: 'quit chance/month = max(0, (45 − morale) / 300)',
+  },
+  trust: {
+    name: ['Trust & incident response', '信頼とインシデント対応'],
+    body: [
+      'B2B customers buy trust. Transparent incident handling costs short-term, but cover-ups destroy companies when discovered.',
+      'B2Bの顧客は信頼を買っています。誠実なインシデント対応は短期的に痛手ですが、隠蔽は発覚した時に会社を破壊します。',
+    ],
+    formula: '—',
+  },
+  sustainability: {
+    name: ['Sustainable pace', '持続可能なペース'],
+    body: [
+      'Crunch trades future productivity for present output. Burnt-out teams make mistakes and quit.',
+      'デスマーチは将来の生産性を現在の成果と引き換えにします。燃え尽きたチームはミスをし、辞めていきます。',
+    ],
+    formula: '—',
+  },
+  openCore: {
+    name: ['Open-core business model', 'オープンコアモデル'],
+    body: [
+      'Open-source the core to win adoption and community, then charge for enterprise features, hosting or support.',
+      'コア部分をオープンソース化して普及とコミュニティを獲得し、エンタープライズ機能・ホスティング・サポートで課金するモデル。',
+    ],
+    formula: '—',
+  },
+  scalability: {
+    name: ['Scalability', 'スケーラビリティ'],
+    body: [
+      'Growth spikes stress systems. Under-provisioning during a launch turns new users into bad first impressions.',
+      '急成長はシステムに負荷をかけます。ローンチ時のリソース不足は、新規ユーザーに悪い第一印象を与えます。',
+    ],
+    formula: '—',
+  },
+  equityComp: {
+    name: ['Equity compensation', '株式報酬'],
+    body: [
+      'Startups attract talent with stock options instead of top salaries. It aligns incentives but dilutes founders.',
+      'スタートアップは高給の代わりにストックオプションで人材を惹きつけます。インセンティブを揃えますが、創業者の持分は希薄化します。',
+    ],
+    formula: '—',
+  },
+  channels: {
+    name: ['Acquisition channels & funnel', '獲得チャネルとファネル'],
+    body: [
+      'Leads come from paid ads, content, sales outreach, word of mouth and partnerships. Each converts to customers at a rate that depends on price, quality and sales coverage.',
+      'リードは広告・コンテンツ・営業・口コミ・提携から生まれます。それぞれ、価格・品質・営業のカバー率に応じた率で顧客に転換されます。',
+    ],
+    formula: 'new customers = leads × conversion rate',
+  },
+  compliance: {
+    name: ['Compliance', 'コンプライアンス'],
+    body: [
+      'Data protection and security certifications cost money but unlock larger customers and reduce legal risk.',
+      'データ保護やセキュリティ認証は費用がかかりますが、大口顧客の獲得につながり、法的リスクを減らします。',
+    ],
+    formula: '—',
+  },
+  debtVsEquity: {
+    name: ['Debt vs equity financing', 'デット vs エクイティ'],
+    body: [
+      'Loans do not dilute you but must be repaid with interest regardless of outcome. Equity is “free” if you fail but very expensive if you succeed.',
+      '借入は持分を希薄化しませんが、結果に関わらず利息付きで返済が必要です。株式調達は失敗すれば返済不要ですが、成功すると非常に高くつきます。',
+    ],
+    formula: '—',
+  },
+};
+
+let lang = 'en';
+const LANG_KEY = 'tbs.lang';
+try {
+  const saved = typeof localStorage !== 'undefined' && localStorage.getItem(LANG_KEY);
+  if (saved) lang = saved;
+  else if (typeof navigator !== 'undefined' && navigator.language?.startsWith('ja')) lang = 'ja';
+} catch {}
+
+export const getLang = () => lang;
+export function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch {}
+}
+const idx = () => (lang === 'ja' ? 1 : 0);
+
+export function fmtMoney(n) {
+  if (n == null || !isFinite(n)) return '—';
+  const sign = n < 0 ? '−' : '';
+  const a = Math.abs(n);
+  if (a >= 1e9) return `${sign}$${(a / 1e9).toFixed(2)}B`;
+  if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(2)}M`;
+  if (a >= 1e4) return `${sign}$${(a / 1e3).toFixed(1)}k`;
+  if (a >= 100) return `${sign}$${Math.round(a).toLocaleString('en-US')}`;
+  return `${sign}$${a.toFixed(2)}`;
+}
+export const fmtPct = (x, d = 1) => (x == null || !isFinite(x) ? '—' : `${(x * 100).toFixed(d)}%`);
+export const fmtNum = (n) => (n == null ? '—' : Math.round(n).toLocaleString('en-US'));
+
+const MONEY = new Set(['amount', 'pre', 'value', 'fee', 'salary', 'stake', 'mrr', 'val']);
+const PCT = new Set(['dilution', 'odds', 'c', 'g', 'p']);
+
+function fmtParam(k, v) {
+  if (typeof v !== 'number') {
+    if (k === 'role') return t('role.' + v);
+    if (k === 'round') return t('round.' + v);
+    return v;
+  }
+  if (MONEY.has(k)) return fmtMoney(v);
+  if (PCT.has(k)) return fmtPct(v, k === 'odds' || k === 'dilution' ? 0 : 1);
+  return String(v);
+}
+
+export function t(key, params = {}) {
+  const e = S[key];
+  let s = e ? e[idx()] : key;
+  return s.replace(/\{(\w+)\}/g, (_, k) => (k in params ? fmtParam(k, params[k]) : `{${k}}`));
+}
+
+export function concept(id) {
+  const c = CONCEPTS[id];
+  if (!c) return null;
+  return { id, name: c.name[idx()], body: c.body[idx()], formula: c.formula };
+}
+
+export const hasKey = (k) => k in S;

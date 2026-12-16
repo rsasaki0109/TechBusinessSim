@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechBusinessSim — a business simulator for engineers</title>
+  <meta name="description" content="An interactive business simulator for engineers to learn entrepreneurship, management, finance, marketing, and business strategy through hands-on experimentation.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">📈</span> <span data-t="app.title"></span></div>
+    <div id="hdr-status" class="hdr-status"></div>
+    <nav class="hdr-actions">
+      <button id="btn-glossary" class="btn ghost" data-t="act.glossary"></button>
+      <button id="btn-lang" class="btn ghost" data-t="act.lang"></button>
+      <button id="btn-new" class="btn ghost" data-t="act.new" hidden></button>
+    </nav>
+  </header>
+
+  <main id="app"></main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <noscript>This simulator needs JavaScript.</noscript>
+  <script type="module" src="js/ui.js"></script>
+</body>
+</html>
