@@ -183,3 +183,24 @@ test('autonomous driving: safety drivers make rides costlier below the driverles
   s.quality = SCENARIOS.autonomous.driverlessAt;
   assert.ok(E.teleopFactor(s) < withDriver * 0.7);
 });
+
+test('drones: hubs cap customers and building one raises capacity', () => {
+  const s = E.newGame('drone', 5);
+  const cap = E.capacity(s);
+  s.users = cap;
+  s.policy.marketing = 200000;
+  E.step(s, { noEvents: true });
+  assert.ok(s.users <= cap);
+  assert.ok(s.history[1].waitlist > 0);
+  E.buildHub(s);
+  assert.equal(E.capacity(s), cap * 2);
+  s.bvlos = true;
+  assert.equal(E.capacity(s), cap * 4);
+});
+
+test('drones: bad-weather months cause refunds', () => {
+  const s = E.newGame('drone', 6); // month 1 = January, worst weather
+  E.step(s, { noEvents: true });
+  assert.ok(s.history[1].refunds > 0);
+  assert.ok(E.availability(s, 4) > E.availability(s, -1)); // May better than January
+});

@@ -276,3 +276,17 @@ tr.fc td { color: var(--text-secondary); font-style: italic; }
 .citydots { display: flex; gap: 4px; margin: 8px 0; }
 .citydots span { flex: 1; height: 8px; border-radius: 4px; background: var(--border); }
 .citydots span.on { background: var(--accent); }
+
+.util { height: 10px; border-radius: 5px; background: var(--surface-1); overflow: hidden; margin: 8px 0 2px; }
+.util span { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.util span.hot { background: var(--warn); }
+.util span.cold { background: var(--text-secondary); }
+.weather { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; height: 46px; margin: 4px 0 8px; }
+.weather span { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; position: relative; }
+.weather i { display: block; border-radius: 3px 3px 0 0; background: var(--good); min-height: 2px; margin-bottom: 14px; }
+.weather span.mid i { background: var(--series-4); }
+.weather span.bad i { background: var(--bad); }
+.weather b { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 500; color: var(--text-secondary); }
+
+.finance-box .btn { white-space: normal; text-align: left; }
+.decisions { min-width: 0; overflow-wrap: anywhere; }

@@ -10,7 +10,7 @@ export const EVENTS = [
   {
     id: 'enterpriseDeal',
     concept: 'techDebt',
-    when: (s) => s.scenario !== 'consumer' && s.users >= 8,
+    when: (s) => ['saas', 'bootstrap', 'physicalai'].includes(s.scenario) && s.users >= 8,
     choices: [
       {
         tone: 'neutral',
@@ -220,7 +220,7 @@ export const EVENTS = [
     id: 'openSource',
     concept: 'openCore',
     once: true,
-    when: (s) => s.scenario !== 'consumer' && s.month > 10,
+    when: (s) => ['saas', 'bootstrap', 'physicalai'].includes(s.scenario) && s.month > 10,
     choices: [
       {
         tone: 'good',
@@ -600,6 +600,130 @@ export const EVENTS = [
           addEffect(s, 'leads', -0.2, 3);
         },
       },
+    ],
+  },
+  // ---------- Drone delivery ----------
+  {
+    id: 'bvlos',
+    concept: 'bvlos',
+    when: (s) => s.scenario === 'drone' && !s.bvlos && s.quality >= 50,
+    weight: 3,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'compliance', amount: 200000 });
+          addEffect(s, 'productivity', -0.2, 2);
+          s.bvlos = true;
+        },
+      },
+      {
+        tone: 'neutral',
+        apply: (s, h) => {
+          s.pendingCosts.push({ key: 'compliance', amount: 40000 });
+          if (h.rand() < 0.35) s.bvlos = true;
+          else s.log.push({ month: s.month, key: 'log.bvlosRejected', params: {}, tone: 'bad' });
+        },
+      },
+      { tone: 'neutral', apply: () => {} },
+    ],
+  },
+  {
+    id: 'droneCrash',
+    concept: 'safety',
+    when: (s) => s.scenario === 'drone' && s.month > 3 && s.quality < 75,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'incident', amount: 80000 });
+          addEffect(s, 'leads', -0.3, 1);
+          s.quality = c100(s.quality + 3);
+        },
+      },
+      {
+        tone: 'bad',
+        apply: (s, h) => {
+          if (h.rand() < 0.5) {
+            s.bvlos = false;
+            s.brand = c100(s.brand - 15);
+            addEffect(s, 'churn', 0.04, 3);
+            s.log.push({ month: s.month, key: 'log.bvlosRevoked', params: {}, tone: 'bad' });
+          }
+        },
+      },
+    ],
+  },
+  {
+    id: 'noise',
+    concept: 'stakeholders',
+    when: (s) => s.scenario === 'drone' && s.users > 2000,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          addEffect(s, 'productivity', -0.15, 3);
+          s.pendingCosts.push({ key: 'contractors', amount: 60000 });
+          s.brand = c100(s.brand + 5);
+        },
+      },
+      {
+        tone: 'bad',
+        apply: (s) => {
+          s.brand = c100(s.brand - 8);
+          addEffect(s, 'leads', -0.25, 4);
+        },
+      },
+    ],
+  },
+  {
+    id: 'battery',
+    concept: 'utilization',
+    once: true,
+    when: (s) => s.scenario === 'drone' && s.month > 9,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'fleetRetrofit', amount: 250000 + s.hubs * 50000 });
+          s.capacityBoost = (s.capacityBoost || 1) * 1.3;
+        },
+      },
+      { tone: 'neutral', apply: () => {} },
+    ],
+  },
+  {
+    id: 'allWeather',
+    concept: 'seasonality',
+    once: true,
+    when: (s) => s.scenario === 'drone' && s.month > 6,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'fleetRetrofit', amount: 150000 + s.hubs * 80000 });
+          s.weatherproof = 0.5;
+          addEffect(s, 'hwCost', 0.2, 999);
+        },
+      },
+      { tone: 'neutral', apply: () => {} },
+    ],
+  },
+  {
+    id: 'pharmacy',
+    concept: 'channels',
+    once: true,
+    when: (s) => s.scenario === 'drone' && s.quality >= 55,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          addEffect(s, 'productivity', -0.15, 2);
+          addEffect(s, 'leads', 0.4, 12);
+          s.brand = c100(s.brand + 6);
+        },
+      },
+      { tone: 'neutral', apply: () => {} },
     ],
   },
 ];

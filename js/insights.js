@@ -1,6 +1,6 @@
 // The Advisor: turns the latest metrics into explanations linked to concepts.
 import { SCENARIOS } from './scenarios.js';
-import { runway, perceivedValue, growthRate, marketSize, teleopFactor, canExpandCity, cityRequirement, cityCost } from './engine.js';
+import { runway, perceivedValue, growthRate, marketSize, teleopFactor, canExpandCity, cityRequirement, cityCost, capacity, availability } from './engine.js';
 
 const RANK = { bad: 0, warn: 1, good: 2, info: 3 };
 
@@ -82,6 +82,15 @@ export function insights(state) {
   if (sc.cityLaunchCost && state.users / marketSize(state) > 0.25) {
     if (canExpandCity(state).ok) add('info', 'adv.expandReady', { amount: cityCost(state) }, 'odd');
     else if (state.quality < cityRequirement(state)) add('info', 'adv.expandBlocked', { need: cityRequirement(state) }, 'odd');
+  }
+  if (sc.hubCapacity) {
+    const cap = capacity(state);
+    const u = state.users / cap;
+    if (last.waitlist > 20) add('warn', 'adv.capacityFull', { n: last.waitlist }, 'utilization');
+    else if (u < 0.45 && state.hubs > 1) add('warn', 'adv.lowUtilization', { u }, 'density');
+    const next = availability(state, 0);
+    if (next < 0.8) add('warn', 'adv.weatherAhead', { a: next }, 'seasonality');
+    else if (last.refunds > 0.15 * Math.max(1, last.revenue + last.refunds)) add('info', 'adv.weatherHit', { amount: last.refunds }, 'seasonality');
   }
   const engs = state.team.eng + 1;
   if (engs >= 12 && state.month % 4 === 0) add('info', 'adv.brooks', { n: engs }, 'brooks');

@@ -579,6 +579,113 @@ const S = {
   'event.driverProtest.choice0.result': ['Some drivers joined your operations team. Good press.', '一部の運転手が運用チームに加わりました。好意的な報道も。'],
   'event.driverProtest.choice1.result': ['The story turned against you.', '世論はあなたに否定的になりました。'],
 
+  // ---------- Drone delivery scenario ----------
+  'scenario.drone.name': ['Drone delivery', 'ドローン配送'],
+  'scenario.drone.desc': [
+    'A drone-delivery subscription for households in one metro area. Each hub serves a limited number of homes, weather grounds flights for part of the year, and you need regulators to approve flights beyond visual line of sight.',
+    '都市圏の家庭向けドローン配送サブスク。拠点（ハブ）ごとに対応できる世帯数に限りがあり、季節によっては天候で飛べず、目視外飛行（BVLOS）には規制当局の承認が必要です。',
+  ],
+  'scenario.drone.goal': ['Reach $20M ARR within 72 months.', '72ヶ月以内にARR 2,000万ドルを達成。'],
+  'kpi.quality@drone': ['Autonomy level', '自律レベル'],
+  's.quality@drone': ['Autonomy', '自律レベル'],
+  'kpi.users@drone': ['Subscribers', '契約世帯数'],
+  's.users@drone': ['Subscribers', '契約世帯'],
+  'chart.customers@drone': ['Subscribers', '契約世帯'],
+  'dec.price@drone': ['Subscription / household / month', 'サブスク料金（1世帯・月額）'],
+  'role.eng@drone': ['Drone & autonomy engineers', 'ドローン・自律飛行エンジニア'],
+  'role.eng.desc@drone': ['Flight control, detect-and-avoid, routing', '飛行制御・衝突回避・ルーティング'],
+  'role.support@drone': ['Remote pilots & hub crew', '遠隔パイロット・ハブ要員'],
+  'role.support.desc@drone': ['Supervise flights, swap batteries, load parcels', '飛行の監視・バッテリー交換・荷物の積み込み'],
+  'role.support.load@drone': ['Crew load: {users} households / capacity {cap}', '要員負荷：世帯 {users} ／ 対応能力 {cap}'],
+  'rep.infra@drone': ['Hubs, batteries, remote pilots', 'ハブ・バッテリー・遠隔パイロット'],
+  'rep.hardware@drone': ['New drones (capex)', '新規ドローン（設備投資）'],
+  'rep.refunds': ['Weather cancellations (refunds)', '悪天候による欠航（返金）'],
+  'log.outage@drone': ['A drone made an emergency landing in a backyard (debt {debt}). Local news covered it.', 'ドローンが民家の庭に緊急着陸（負債 {debt}）。地元ニュースで報道されました。'],
+  'adv.outage@drone': ['A flight incident happened. Drones fly over people’s homes — trust is fragile.', '飛行インシデントが発生しました。ドローンは人の家の上を飛ぶので、信頼は壊れやすいものです。'],
+  'adv.lowQuality@drone': ['Autonomy is {q}. Remote pilots must supervise closely, which limits scale.', '自律レベルが {q}。遠隔パイロットによる綿密な監視が必要で、規模拡大の妨げになっています。'],
+  'adv.supportOverload@drone': ['Hub crew is overloaded ({load}). Late deliveries drive churn.', 'ハブ要員が過負荷（{load}）。配送遅延が解約を招きます。'],
+  'adv.grossMargin@drone': ['Gross margin is only {g}. Hub costs are spread over too few deliveries.', '粗利率がわずか {g}。ハブの固定費を少ない配送で負担しています。'],
+  'adv.hwPayback@drone': ['Each new subscriber needs {hw} of drones and earns {gp}/mo after operating costs: {n}-month payback (plus hubs).', '契約1件ごとに {hw} のドローンが必要で、運用費控除後の粗利は月 {gp}。回収期間は {n} ヶ月です（ハブ代は別）。'],
+  'adv.hwPaybackNever@drone': ['Each subscriber costs more to serve than they pay ({gp}/mo). Raise the price or improve autonomy.', '1世帯あたりの配送コストが料金を上回っています（月 {gp}）。料金を上げるか自律性を高めましょう。'],
+  'adv.capexCrunch@drone': ['Drones and hubs consumed {amount} last month.', '先月はドローンとハブに {amount} を投じました。'],
+  'adv.capacityFull': ['Hubs are full: {n} households were turned away to the waitlist last month. Build a hub (or get BVLOS approval) to grow.', 'ハブが満杯です。先月は {n} 世帯がウェイトリスト行きになりました。成長するにはハブを建設するか、BVLOS承認を取りましょう。'],
+  'adv.lowUtilization': ['Hub utilization is only {u}. Fixed hub costs are spread thin — fill existing hubs before building more.', 'ハブ稼働率がわずか {u}。固定費が薄く広がっています。新設より先に既存ハブを埋めましょう。'],
+  'adv.weatherAhead': ['Bad flying season ahead: only {a} of flights possible next month. Expect refunds and churn — keep a cash buffer.', '飛行に不向きな季節が近づいています。来月の運航可能率は {a} のみ。返金と解約に備えて現金を確保しましょう。'],
+  'adv.weatherHit': ['Weather grounded flights last month: {amount} refunded.', '先月は悪天候で欠航し、{amount} を返金しました。'],
+  'dec.hubs': ['Hubs & capacity', 'ハブと処理能力'],
+  'dec.hubsNow': ['Hubs: {n} · capacity {cap} households', 'ハブ {n} 拠点 ・ 処理能力 {cap} 世帯'],
+  'dec.utilization': ['Utilization {u}', '稼働率 {u}'],
+  'dec.buildHub': ['Build hub #{n} ({amount}, +{opex}/mo)', '{n} 拠点目のハブを建設（{amount}、月 +{opex}）'],
+  'dec.bvlosOn': ['BVLOS approved: full hub capacity', 'BVLOS承認済み：ハブの処理能力をフル活用'],
+  'dec.bvlosOff': ['No BVLOS approval yet: visual observers halve hub capacity', 'BVLOS未承認：目視監視員が必要なため処理能力は半分'],
+  'dec.weather': ['Flight weather, next 12 months', '今後12ヶ月の飛行可能率'],
+  'log.hubBuilt': ['Built hub #{n}.', '{n} 拠点目のハブを建設しました。'],
+  'log.bvlosRejected': ['The aviation authority rejected the thin application. Try again later.', '航空当局は不十分な申請を却下しました。後日再申請できます。'],
+  'log.bvlosRevoked': ['The cover-up surfaced. The aviation authority revoked BVLOS approval.', '隠蔽が発覚し、航空当局がBVLOS承認を取り消しました。'],
+  'month.short': ['J,F,M,A,M,J,J,A,S,O,N,D', '1,2,3,4,5,6,7,8,9,10,11,12'],
+
+  'event.bvlos.title': ['Apply for BVLOS approval', '目視外飛行（BVLOS）の承認申請'],
+  'event.bvlos.body': [
+    'Your autonomy is now good enough to apply for beyond-visual-line-of-sight operations. Approval would remove the need for visual observers and double each hub’s capacity.',
+    '自律性が目視外飛行の申請に十分なレベルに達しました。承認されれば目視監視員が不要になり、各ハブの処理能力が2倍になります。',
+  ],
+  'event.bvlos.choice0': ['Submit a full safety case with flight data ($200k, takes engineering time)', '飛行データ付きの完全なセーフティケースを提出（20万ドル、開発時間も必要）'],
+  'event.bvlos.choice1': ['Submit a quick, minimal application ($40k)', '最小限の書類で素早く申請（4万ドル）'],
+  'event.bvlos.choice2': ['Not yet', 'まだ申請しない'],
+  'event.bvlos.choice0.result': ['Approved! Hubs can now run at full capacity.', '承認されました！ハブが最大能力で稼働できます。'],
+  'event.bvlos.choice1.result': ['You submitted a minimal application.', '最小限の申請を提出しました。'],
+  'event.bvlos.choice2.result': ['You postponed the application.', '申請を見送りました。'],
+
+  'event.droneCrash.title': ['A drone dropped a package onto a car', 'ドローンが荷物を車の上に落下'],
+  'event.droneCrash.body': [
+    'A winch failure dropped a parcel onto a parked car. Nobody was hurt, but a neighbor filmed it.',
+    'ウインチの故障で荷物が駐車中の車の上に落下。けが人はいませんが、近所の人が撮影していました。',
+  ],
+  'event.droneCrash.choice0': ['Report it, fix the winch fleet-wide, pay for the damage', '当局に報告し、全機のウインチを修理、損害を賠償'],
+  'event.droneCrash.choice1': ['Settle quietly with the car owner', '車の持ち主と内々に示談する'],
+  'event.droneCrash.choice0.result': ['You reported it and fixed the root cause.', '報告し、根本原因を修正しました。'],
+  'event.droneCrash.choice1.result': ['You settled quietly…', '内々に示談しました…'],
+
+  'event.noise.title': ['Neighbors complain about noise', '近隣住民から騒音の苦情'],
+  'event.noise.body': [
+    'Residents near your busiest hub say the constant buzzing is unbearable. A petition is circulating.',
+    '最も忙しいハブの近くの住民が、絶え間ない羽音に耐えられないと訴えています。署名運動も始まりました。',
+  ],
+  'event.noise.choice0': ['Re-route flights and develop quieter propellers', '飛行ルートを変更し、静音プロペラを開発'],
+  'event.noise.choice1': ['Ignore: flights are legal', '無視する：飛行は合法だ'],
+  'event.noise.choice0.result': ['Quieter drones won back the neighborhood.', '静かなドローンで地域の信頼を取り戻しました。'],
+  'event.noise.choice1.result': ['Local opposition grew.', '地域の反対が強まりました。'],
+
+  'event.battery.title': ['New battery chemistry', '新しいバッテリー技術'],
+  'event.battery.body': [
+    'A supplier offers higher-density batteries: longer range and faster turnarounds, so each hub can serve 30% more homes. Retrofitting the fleet is expensive.',
+    'サプライヤーが高密度バッテリーを提案。航続距離が伸び、ターンアラウンドが速くなり、各ハブが30%多くの世帯に対応できます。フリートの改修は高額です。',
+  ],
+  'event.battery.choice0': ['Retrofit the fleet (+30% hub capacity)', 'フリートを改修（ハブ処理能力+30%）'],
+  'event.battery.choice1': ['Keep current batteries', '現行バッテリーを使い続ける'],
+  'event.battery.choice0.result': ['Every hub can now serve more homes.', 'すべてのハブでより多くの世帯に対応できるようになりました。'],
+  'event.battery.choice1.result': ['You kept the current batteries.', '現行バッテリーを維持しました。'],
+
+  'event.allWeather.title': ['All-weather drones?', '全天候型ドローンにする？'],
+  'event.allWeather.body': [
+    'Engineers can make drones rain- and wind-resistant, recovering half of the flights lost to weather. Every drone gets heavier and more expensive.',
+    'エンジニアがドローンを雨風に強くできます。天候で失っていた運航の半分を取り戻せますが、すべての機体が重く高価になります。',
+  ],
+  'event.allWeather.choice0': ['Upgrade to all-weather drones', '全天候型にアップグレード'],
+  'event.allWeather.choice1': ['Accept seasonal downtime', '季節的な運休を受け入れる'],
+  'event.allWeather.choice0.result': ['Weather now grounds you far less often.', '天候による欠航が大幅に減りました。'],
+  'event.allWeather.choice1.result': ['You will plan cash around the seasons instead.', '季節に合わせて資金計画を立てることにしました。'],
+
+  'event.pharmacy.title': ['Pharmacy chain partnership', '薬局チェーンとの提携'],
+  'event.pharmacy.body': [
+    'A pharmacy chain wants prescriptions delivered by drone. It needs integration work, but brings a steady stream of new households.',
+    '薬局チェーンが処方薬のドローン配送を希望。システム連携の作業が必要ですが、新規世帯が安定的に流入します。',
+  ],
+  'event.pharmacy.choice0': ['Integrate with the pharmacy', '薬局と連携する'],
+  'event.pharmacy.choice1': ['Not now', '今は見送る'],
+  'event.pharmacy.choice0.result': ['Prescriptions by drone — a new acquisition channel.', '処方薬のドローン配送が新たな獲得チャネルになりました。'],
+  'event.pharmacy.choice1.result': ['You stayed focused on groceries and takeout.', '食料品と出前に集中しました。'],
+
   // ---------- Glossary ----------
   'gloss.title': ['Glossary — business concepts for engineers', '用語集 — エンジニアのためのビジネス概念'],
   'gloss.formula': ['Formula', '計算式'],
@@ -932,6 +1039,38 @@ export const CONCEPTS = {
     ],
     formula: '—',
   },
+  utilization: {
+    name: ['Capacity & utilization', '処理能力と稼働率'],
+    body: [
+      'Assets like hubs have a fixed cost whether they are busy or idle. Too little capacity turns customers away; too much leaves expensive assets idle. Capacity planning means adding capacity just ahead of demand.',
+      'ハブのような資産は、忙しくても暇でも固定費がかかります。能力不足なら顧客を逃し、過剰なら高価な資産が遊休化します。キャパシティ計画とは、需要の少し先に能力を追加することです。',
+    ],
+    formula: 'utilization = customers / (hubs × capacity per hub)',
+  },
+  density: {
+    name: ['Economies of density & operating leverage', '密度の経済とオペレーティング・レバレッジ'],
+    body: [
+      'With high fixed costs, each extra customer in the same area is almost pure profit, so margins rise sharply as density grows — and fall sharply when it shrinks. That is operating leverage.',
+      '固定費が大きい事業では、同じ地域の顧客が1人増えるごとにほぼそのまま利益になります。密度が上がると利益率は急上昇し、下がると急落します。これがオペレーティング・レバレッジです。',
+    ],
+    formula: 'cost per customer = fixed costs / customers + variable cost',
+  },
+  seasonality: {
+    name: ['Seasonality & cash planning', '季節性と資金計画'],
+    body: [
+      'Many businesses have predictable good and bad months. Plan cash for the worst season, not the average — a profitable year can still run out of money in winter.',
+      '多くの事業には予測可能な好調月と不調月があります。資金計画は平均ではなく最悪の季節に合わせましょう。年間で黒字でも、冬に資金が尽きることがあります。',
+    ],
+    formula: 'refunds = MRR × (1 − flight availability) × 0.6',
+  },
+  bvlos: {
+    name: ['BVLOS (beyond visual line of sight)', 'BVLOS（目視外飛行）'],
+    body: [
+      'Drone regulations often require a human to keep the aircraft in sight. Approval to fly beyond visual line of sight requires a strong safety case — and it is what makes drone delivery scalable.',
+      'ドローン規制では、人が機体を目視し続けることが求められる場合が多くあります。目視外飛行の承認には強力なセーフティケースが必要で、それこそがドローン配送をスケール可能にします。',
+    ],
+    formula: 'hub capacity × 0.5 until approved',
+  },
   debtVsEquity: {
     name: ['Debt vs equity financing', 'デット vs エクイティ'],
     body: [
@@ -970,8 +1109,8 @@ export function fmtMoney(n) {
 export const fmtPct = (x, d = 1) => (x == null || !isFinite(x) ? '—' : `${(x * 100).toFixed(d)}%`);
 export const fmtNum = (n) => (n == null ? '—' : Math.round(n).toLocaleString('en-US'));
 
-const MONEY = new Set(['amount', 'pre', 'value', 'fee', 'salary', 'stake', 'mrr', 'val', 'hw', 'gp']);
-const PCT = new Set(['dilution', 'odds', 'c', 'g', 'p']);
+const MONEY = new Set(['amount', 'pre', 'value', 'fee', 'salary', 'stake', 'mrr', 'val', 'hw', 'gp', 'opex']);
+const PCT = new Set(['dilution', 'odds', 'c', 'g', 'p', 'u', 'a']);
 
 function fmtParam(k, v) {
   if (typeof v !== 'number') {

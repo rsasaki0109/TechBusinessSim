@@ -212,4 +212,55 @@ export const SCENARIOS = {
     minValuation: 30000000,
     goal: { kind: 'arr', target: 100000000, check: (s) => s.users * s.policy.price * 12 >= 100000000 },
   },
+  drone: {
+    id: 'drone',
+    icon: '🚁',
+    months: 72,
+    fundraising: true,
+    // Drone delivery subscription for households (groceries, pharmacy, takeout) in one metro area.
+    startCash: 3000000,
+    startUsers: 300,
+    startQuality: 30,
+    startPrice: 15,
+    startMarketing: 10000,
+    startTeam: { eng: 4, sales: 0, marketing: 0, support: 1 },
+    priceRange: [3, 80, 0.5],
+    marketingRange: [0, 300000, 2000],
+    tam: 400000, // households in the metro area
+    hubCapacity: 3000, // households one hub can serve (after BVLOS approval)
+    preBvlosFactor: 0.5, // before BVLOS approval, visual observers halve hub capacity
+    hubCost: 350000, // building a hub: pads, chargers, drones
+    hubOpex: 20000, // rent, power, maintenance per hub per month
+    // Flight availability by calendar month (Jan…Dec): winter wind/snow, rainy season, typhoons.
+    weather: [0.6, 0.65, 0.8, 0.9, 0.95, 0.8, 0.85, 0.95, 0.75, 0.9, 0.85, 0.65],
+    weatherChurn: 0.12,
+    baseValue: 22,
+    baseChurn: 0.05,
+    baseConversion: 0.05,
+    costPerLead: 4,
+    adSaturation: 100000,
+    contentLeads: 300,
+    organicLeads: 5000,
+    referralRate: 0.06,
+    salesLeadsPerRep: 0,
+    salesCapacity: 0,
+    salesImportance: 0,
+    supportCapacity: 1500,
+    founderSupport: 200,
+    founderLeads: 300,
+    salaries: { eng: 15000, sales: 9000, marketing: 9000, support: 6500 },
+    infraBase: 15000,
+    infraPerUser: 5, // batteries, maintenance, remote pilots per household
+    teleop: true,
+    hardwarePerUser: 30,
+    dataFlywheel: 0.3,
+    difficulty: 1.4,
+    safetyRisk: 0.06,
+    overheadPerHead: 2000,
+    brandCost: 6000,
+    qualityDecay: 0.7,
+    tractionBar: 2000000,
+    minValuation: 15000000,
+    goal: { kind: 'arr', target: 20000000, check: (s) => s.users * s.policy.price * 12 >= 20000000 },
+  },
 };

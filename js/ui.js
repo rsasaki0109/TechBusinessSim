@@ -225,6 +225,7 @@ function renderDecisions() {
     ${t('dec.payroll', { amount: E.monthlyPayroll(state) })}<br>${t('dec.hireCost', { fee: sc.salaries.eng * 0.25 * p.salaryLevel, salary: sc.salaries.eng * p.salaryLevel })}</p>
 
     ${renderCities()}
+    ${renderHubs()}
     <h3>${t('dec.finance')}</h3>
     ${renderFinance()}
     </fieldset>`;
@@ -260,6 +261,12 @@ function renderDecisions() {
       flash(res.ok ? 'good' : 'bad', state.log[state.log.length - 1]);
     }),
   );
+  $('#btn-hub')?.addEventListener('click', () => {
+    E.buildHub(state);
+    save();
+    refresh();
+    flash('good', state.log[state.log.length - 1]);
+  });
   $('#btn-city')?.addEventListener('click', () => {
     E.expandCity(state);
     save();
@@ -282,6 +289,32 @@ function softRefresh() {
     renderCharts();
     renderKpis();
   }, 120);
+}
+
+function renderHubs() {
+  const sc = SCENARIOS[state.scenario];
+  if (!sc.hubCapacity) return '';
+  const cap = E.capacity(state);
+  const u = Math.min(1, state.users / cap);
+  const months = t('month.short').split(',');
+  const weather = Array.from({ length: 12 }, (_, i) => {
+    const a = E.availability(state, i);
+    const m = E.monthOfYear(state, i);
+    return `<span title="${months[m]}: ${fmtPct(a, 0)}" class="${a < 0.75 ? 'bad' : a < 0.9 ? 'mid' : 'ok'}"><i style="height:${Math.round(a * 100)}%"></i><b>${months[m]}</b></span>`;
+  }).join('');
+  return `<h3>${t('dec.hubs')}</h3>
+    <div class="finance-box">
+      <strong>🛰️ ${t('dec.hubsNow', { n: state.hubs, cap: fmtNum(cap) })}</strong>
+      <div class="util"><span style="width:${u * 100}%" class="${u > 0.9 ? 'hot' : u < 0.45 ? 'cold' : ''}"></span></div>
+      <p class="small">${t('dec.utilization', { u })} · ${fmtNum(state.users)} / ${fmtNum(cap)}</p>
+      <button class="btn sm primary" id="btn-hub">${t('dec.buildHub', { n: state.hubs + 1, amount: E.hubCost(state), opex: sc.hubOpex })}</button>
+      <p class="small ${state.bvlos ? '' : 'muted'}">${state.bvlos ? '✅ ' + t('dec.bvlosOn') : '👀 ' + t('dec.bvlosOff')}</p>
+      <p class="small muted">${t('dec.weather')}</p>
+      <div class="weather">${weather}</div>
+      <button class="link small" data-concept="utilization">${concept('utilization').name} →</button><br>
+      <button class="link small" data-concept="seasonality">${concept('seasonality').name} →</button><br>
+      <button class="link small" data-concept="bvlos">${concept('bvlos').name} →</button>
+    </div>`;
 }
 
 function renderCities() {
@@ -400,6 +433,7 @@ function renderReport() {
       ${line('payroll', -h.payroll)}
       ${line('infra', -h.infra)}
       ${line('overhead', -h.overhead)}
+      ${h.refunds ? line('refunds', -h.refunds) : ''}
       ${h.hardware ? line('hardware', -h.hardware) : ''}
       ${line('marketing', -h.marketing)}
       ${h.oneTime ? line('oneTime', -h.oneTime) : ''}
@@ -565,6 +599,9 @@ function currentValues() {
           teleop: `autonomy ${Math.round(state.quality)} → ×${E.teleopFactor(state).toFixed(2)}`,
           safetyDrivers: `autonomy ${Math.round(state.quality)} → cost ×${E.teleopFactor(state).toFixed(2)}`,
           odd: `${state.cities || 1} cities, next needs autonomy ${E.cityRequirement(state)}`,
+          utilization: Number.isFinite(E.capacity(state)) ? `${fmtPct(state.users / E.capacity(state))} (${fmtNum(state.users)} / ${fmtNum(E.capacity(state))})` : '',
+          seasonality: SCENARIOS[state.scenario].weather ? `next month ${fmtPct(E.availability(state, 0), 0)}` : '',
+          bvlos: state.bvlos ? 'approved' : 'not approved',
         }
       : {}),
   };

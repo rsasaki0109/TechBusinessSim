@@ -58,6 +58,8 @@ export function newGame(scenarioId, seed = Date.now()) {
     goalReachedMonth: null,
     seenEvents: {},
     cities: 1, // operating areas (autonomous driving scenario)
+    hubs: sc.hubCapacity ? 1 : 0, // drone hubs
+    bvlos: false, // beyond-visual-line-of-sight approval (drones)
   };
   state.history.push(snapshotMetrics(state, null));
   return state;
@@ -219,6 +221,30 @@ export function teleopFactor(state) {
   return (1.6 - state.quality / 100) * drivers;
 }
 
+// ---------- Drone hubs, capacity, weather ----------
+export function capacity(state) {
+  const sc = SCENARIOS[state.scenario];
+  if (!sc.hubCapacity) return Infinity;
+  return Math.round(state.hubs * sc.hubCapacity * (state.bvlos ? 1 : sc.preBvlosFactor) * (state.capacityBoost || 1));
+}
+export const hubCost = (state) => Math.round(SCENARIOS[state.scenario].hubCost * Math.max(0.5, 1 + effectSum(state, 'hwCost')));
+export function buildHub(state) {
+  const sc = SCENARIOS[state.scenario];
+  if (!sc.hubCapacity) return false;
+  state.pendingCosts.push({ key: 'hub', amount: hubCost(state) });
+  state.hubs += 1;
+  state.log.push({ month: state.month, key: 'log.hubBuilt', params: { n: state.hubs }, tone: 'good' });
+  return true;
+}
+// Calendar month (0 = January) of the coming simulated month.
+export const monthOfYear = (state, ahead = 0) => (state.month + ahead) % 12;
+export function availability(state, ahead = 0) {
+  const sc = SCENARIOS[state.scenario];
+  if (!sc.weather) return 1;
+  const base = sc.weather[monthOfYear(state, ahead)];
+  return base + (1 - base) * (state.weatherproof || 0);
+}
+
 export function takeLoan(state, amount) {
   amount = Math.min(amount, maxLoan(state));
   if (amount <= 0) return false;
@@ -278,7 +304,7 @@ export function step(state, opts = {}) {
   const leads = (sc.founderLeads + paidLeads + contentLeads + organicLeads + salesLeads) * remainingMarket * (1 + effectSum(state, 'leads'));
   const salesCoverage = leads > 0 ? Math.min(1, (state.team.sales * sc.salesCapacity) / leads) : 0;
   const conv = sc.baseConversion * convFactor * (1 + sc.salesImportance * salesCoverage) * (state.quality / 50) ** 0.5;
-  const newUsers = Math.max(0, Math.round(leads * conv * between(state, 0.85, 1.15)));
+  const demand = Math.max(0, Math.round(leads * conv * between(state, 0.85, 1.15)));
 
   // --- Churn ---
   const supportCap = state.team.support * sc.supportCapacity + sc.founderSupport;
@@ -288,6 +314,9 @@ export function step(state, opts = {}) {
     (0.55 + 0.45 * clamp(priceRatio, 0, 2.5) ** 1.3) *
     (1.6 - state.quality / 100) *
     (1 + 0.7 * Math.min(overload, 2));
+  // Weather (drones): bad-weather months ground flights → cancelled deliveries, refunds and churn.
+  const avail = availability(state, -1); // the month just simulated
+  churnRate += (1 - avail) * (sc.weatherChurn || 0);
   churnRate = clamp(churnRate + effectSum(state, 'churn'), 0.002, 0.6);
 
   // Outages: tech debt and scale make them likelier.
@@ -302,6 +331,10 @@ export function step(state, opts = {}) {
     state.log.push({ month: state.month, key: 'log.outage', params: { debt: Math.round(state.techDebt) }, tone: 'bad' });
   }
   const churned = Math.min(startUsers, Math.round(startUsers * churnRate * between(state, 0.9, 1.1)));
+  // Capacity (drones): customers beyond what your hubs can serve join a waitlist instead.
+  const cap = capacity(state);
+  const newUsers = Math.min(demand, Math.max(0, cap - (startUsers - churned)));
+  const waitlist = demand - newUsers;
   state.users = Math.max(0, startUsers + newUsers - churned);
 
   // --- Brand ---
@@ -312,11 +345,13 @@ export function step(state, opts = {}) {
   );
 
   // --- P&L ---
-  const revenue = state.users * p.price;
+  const refunds = state.users * p.price * (1 - avail) * 0.6;
+  const revenue = state.users * p.price - refunds;
   const payroll = monthlyPayroll(state);
   // Teleoperation: remote operators cover for the robots' gaps, so per-site cost falls as autonomy rises.
   const autonomyFactor = teleopFactor(state);
-  const infra = (sc.infraBase + state.users * sc.infraPerUser * autonomyFactor * (1 + state.techDebt / 100)) * (state.infraFactor || 1);
+  const varInfra = state.users * sc.infraPerUser * autonomyFactor * (1 + state.techDebt / 100) * (state.infraFactor || 1);
+  const infra = (sc.infraBase + (state.hubs || 0) * (sc.hubOpex || 0)) * (state.infraFactor || 1) + varInfra;
   const hardware = newUsers * (sc.hardwarePerUser || 0) * Math.max(0.5, 1 + effectSum(state, 'hwCost'));
   const overhead = headcount(state) * sc.overheadPerHead;
   const marketing = p.marketing;
@@ -355,7 +390,7 @@ export function step(state, opts = {}) {
   if (state.permitFreeze > 0) state.permitFreeze -= 1;
 
   const metrics = {
-    revenue, payroll, infra, hardware, overhead, marketing, oneTime, loanCost, costs, profit,
+    revenue, varInfra, refunds, waitlist, avail, payroll, infra, hardware, overhead, marketing, oneTime, loanCost, costs, profit,
     newUsers, churned, churnRate: startUsers > 0 ? churned / startUsers : 0, leads, conv, priceRatio, outage,
     // In RaaS the robots you deploy are part of what it costs to win a customer.
     salesMarketingCost: hardware + marketing + state.team.sales * sc.salaries.sales * p.salaryLevel + state.team.marketing * sc.salaries.marketing * p.salaryLevel,
@@ -402,7 +437,9 @@ export function snapshotMetrics(state, m) {
   const churn = m ? Math.max(m.churnRate, 0.003) : sc.baseChurn;
   const cac = m && m.newUsers > 0 ? m.salesMarketingCost / m.newUsers : null;
   const arpu = state.policy.price;
-  const ltv = (arpu * (gm || 0.8)) / churn;
+  // LTV uses contribution margin (variable costs only): fixed costs don't scale with one more customer.
+  const cm = m && m.revenue > 0 ? Math.max(0, (m.revenue - m.varInfra) / m.revenue) : 0.8;
+  const ltv = (arpu * cm) / churn;
   return {
     month: state.month,
     cash: Math.round(state.cash),
@@ -423,6 +460,10 @@ export function snapshotMetrics(state, m) {
     marketing: m ? Math.round(m.marketing) : 0,
     oneTime: m ? Math.round(m.oneTime) : 0,
     hardware: m ? Math.round(m.hardware) : 0,
+    refunds: m ? Math.round(m.refunds) : 0,
+    waitlist: m ? m.waitlist : 0,
+    capacity: Number.isFinite(capacity(state)) ? capacity(state) : null,
+    hubs: state.hubs || 0,
     loanCost: m ? Math.round(m.loanCost) : 0,
     newUsers: m ? m.newUsers : 0,
     churned: m ? m.churned : 0,
