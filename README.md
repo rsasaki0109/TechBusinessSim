@@ -34,6 +34,7 @@ You found a tech company. Each turn is one month. You decide:
 | 🏢 B2B SaaS startup | High price, low churn, sales-driven, VC funded | $5M ARR in 60 months |
 | 📱 Consumer subscription app | Cheap, high churn, viral, marketing-driven | 100k paying users in 48 months |
 | 🛠️ Bootstrapped indie dev tool | Solo founder, $25k savings, no investors | $30k MRR & profitable in 48 months |
+| 🤖 Physical AI robotics startup | Warehouse robots as a service (RaaS): $90k of robots upfront per site, autonomy improves with fleet data, teleoperation cost falls with autonomy, safety incidents | $30M ARR in 72 months |
 
 ## Run locally
 
@@ -79,6 +80,7 @@ test/               node:test unit tests for the engine
 - **Perceived value** grows with quality. **Conversion** follows a logistic curve on price ÷ value; churn rises with price ratio, low quality and overloaded support.
 - **Leads** come from founder hustle, paid ads (diminishing returns), marketers' content, brand/organic, referrals and sales reps, all shrinking as the market saturates.
 - **Costs**: payroll, cloud (per customer, worse with debt), overhead per head, marketing, one-off fees, loan repayments.
+- **Physical AI**: each new site costs robot hardware upfront (counted in CAC). A data flywheel adds autonomy as the fleet grows; teleoperation cost per site is × (1.6 − autonomy/100); low autonomy raises the chance of safety incidents. Events cover pilot purgatory, sim-to-real, supply shortages, robot foundation models and humanoid hype.
 - **Valuation** = ARR × a multiple driven mostly by growth rate. Investor odds depend on traction for the round, growth, quality and brand.
 
 It is a teaching model, not a forecast of any real business — tweak `js/scenarios.js` to explore your own assumptions.

@@ -3,7 +3,7 @@ import { SCENARIOS } from './scenarios.js';
 import { EVENTS } from './events.js';
 import { insights } from './insights.js';
 import { renderChart } from './charts.js';
-import { t, getLang, setLang, fmtMoney, fmtPct, fmtNum, concept, CONCEPTS } from './i18n.js';
+import { t, getLang, setLang, setContext, fmtMoney, fmtPct, fmtNum, concept, CONCEPTS } from './i18n.js';
 
 const SAVE_KEY = 'tbs.save.v1';
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -37,6 +37,7 @@ function applyStaticText() {
 
 // ---------- Start screen ----------
 function renderStart() {
+  setContext(null);
   $('#btn-new').hidden = true;
   $('#hdr-status').textContent = '';
   const saved = load();
@@ -85,6 +86,7 @@ function renderStart() {
 
 // ---------- Game screen ----------
 function renderGame() {
+  setContext(state.scenario);
   $('#btn-new').hidden = false;
   $('#app').innerHTML = `
     <section class="kpis" id="kpis"></section>
@@ -369,6 +371,7 @@ function renderReport() {
       ${line('payroll', -h.payroll)}
       ${line('infra', -h.infra)}
       ${line('overhead', -h.overhead)}
+      ${h.hardware ? line('hardware', -h.hardware) : ''}
       ${line('marketing', -h.marketing)}
       ${h.oneTime ? line('oneTime', -h.oneTime) : ''}
       ${h.loanCost ? line('loanCost', -h.loanCost) : ''}
@@ -526,6 +529,13 @@ function currentValues() {
     dilution: fmtPct(state.founderShare),
     valuation: fmtMoney(E.valuation(state)),
     brooks: `${state.team.eng + 1} engineers`,
+    ...(SCENARIOS[state.scenario].hardwarePerUser
+      ? {
+          raas: `${fmtMoney(SCENARIOS[state.scenario].hardwarePerUser)} / site, fee ${fmtMoney(state.policy.price)}/mo`,
+          dataFlywheel: `${fmtNum(state.users)} sites → autonomy ${Math.round(state.quality)}`,
+          teleop: `autonomy ${Math.round(state.quality)} → ×${(1.6 - state.quality / 100).toFixed(2)}`,
+        }
+      : {}),
   };
   return v;
 }

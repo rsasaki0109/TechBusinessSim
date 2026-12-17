@@ -15,7 +15,7 @@ export const EVENTS = [
       {
         tone: 'neutral',
         apply: (s) => {
-          s.cash += Math.round(priceOf(s) * 120);
+          s.cash += Math.round(priceOf(s) * (s.scenario === 'physicalai' ? 8 : 120));
           s.techDebt = c100(s.techDebt + 12);
           s.quality = c100(s.quality + 2);
         },
@@ -315,6 +315,142 @@ export const EVENTS = [
           }
         },
       },
+    ],
+  },
+  // ---------- Physical AI ----------
+  {
+    id: 'safetyIncident',
+    concept: 'safety',
+    when: (s) => s.scenario === 'physicalai' && s.users >= 3 && s.quality < 70,
+    weight: 1.5,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'incident', amount: 40000 });
+          addEffect(s, 'productivity', -0.2, 1);
+          s.techDebt = c100(s.techDebt - 8);
+          s.quality = c100(s.quality + 3);
+          addEffect(s, 'churn', 0.01, 1);
+        },
+      },
+      {
+        tone: 'bad',
+        apply: (s, h) => {
+          if (h.rand() < 0.5) {
+            s.brand = c100(s.brand - 20);
+            addEffect(s, 'churn', 0.05, 3);
+            s.pendingCosts.push({ key: 'fine', amount: 150000 });
+            s.log.push({ month: s.month, key: 'log.safetyRepeat', params: {}, tone: 'bad' });
+          }
+        },
+      },
+    ],
+  },
+  {
+    id: 'pilotPurgatory',
+    concept: 'pilots',
+    when: (s) => s.scenario === 'physicalai' && s.month > 2,
+    choices: [
+      {
+        tone: 'neutral',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'pilot', amount: 120000 });
+          addEffect(s, 'leads', 0.5, 6);
+        },
+      },
+      {
+        tone: 'neutral',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'pilot', amount: 30000 });
+          addEffect(s, 'leads', 0.2, 6);
+        },
+      },
+      { tone: 'neutral', apply: (s) => (s.brand = c100(s.brand - 2)) },
+    ],
+  },
+  {
+    id: 'simToReal',
+    concept: 'simToReal',
+    once: true,
+    when: (s) => s.scenario === 'physicalai' && s.month > 4,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'simulation', amount: 80000 });
+          addEffect(s, 'productivity', 0.25, 12);
+        },
+      },
+      { tone: 'neutral', apply: (s) => (s.techDebt = c100(s.techDebt + 5)) },
+    ],
+  },
+  {
+    id: 'supplyShock',
+    concept: 'supplyChain',
+    when: (s) => s.scenario === 'physicalai' && s.month > 6,
+    choices: [
+      {
+        tone: 'neutral',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'inventory', amount: 250000 });
+          addEffect(s, 'hwCost', 0.1, 6);
+        },
+      },
+      { tone: 'neutral', apply: (s) => addEffect(s, 'hwCost', 0.5, 6) },
+      {
+        tone: 'neutral',
+        apply: (s) => {
+          addEffect(s, 'productivity', -0.3, 3);
+          addEffect(s, 'hwCost', 0.2, 6);
+          s.log.push({ month: s.month, key: 'log.redesign', params: {}, tone: 'neutral' });
+          addEffect(s, 'hwCost', -0.15, 24);
+        },
+      },
+    ],
+  },
+  {
+    id: 'foundationModel',
+    concept: 'foundationModels',
+    once: true,
+    when: (s) => s.scenario === 'physicalai' && s.month > 8,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.quality = c100(s.quality + 10);
+          s.techDebt = c100(s.techDebt + 12);
+          s.infraFactor = (s.infraFactor || 1) * 1.15;
+          s.pendingCosts.push({ key: 'gpu', amount: 60000 });
+        },
+      },
+      {
+        tone: 'neutral',
+        apply: (s) => {
+          s.morale = c100(s.morale - 3);
+        },
+      },
+    ],
+  },
+  {
+    id: 'humanoidHype',
+    concept: 'focus',
+    once: true,
+    when: (s) => s.scenario === 'physicalai' && s.month > 10,
+    choices: [
+      {
+        tone: 'bad',
+        apply: (s) => {
+          s.cash += 3000000;
+          s.founderShare *= 0.85;
+          s.investors.forEach((i) => (i.share *= 0.85));
+          s.investors.push({ round: 'strategic', amount: 3000000, share: 0.15, month: s.month });
+          s.quality = c100(s.quality - 15);
+          addEffect(s, 'productivity', -0.3, 6);
+          s.brand = c100(s.brand + 15);
+        },
+      },
+      { tone: 'good', apply: (s) => (s.morale = c100(s.morale + 3)) },
     ],
   },
 ];

@@ -139,3 +139,28 @@ test('metrics stay finite over long games', () => {
     for (const h of s.history) for (const [k, v] of Object.entries(h)) if (typeof v === 'number') assert.ok(Number.isFinite(v), `${sc} ${k}`);
   }
 });
+
+test('physical AI: new sites cost robot hardware upfront', () => {
+  const s = E.newGame('physicalai', 4);
+  E.step(s, { noEvents: true });
+  const h = s.history[1];
+  assert.equal(h.hardware, h.newUsers * SCENARIOS.physicalai.hardwarePerUser);
+});
+
+test('physical AI: higher autonomy lowers teleoperation cost', () => {
+  const lo = E.newGame('physicalai', 8);
+  const hi = E.newGame('physicalai', 8);
+  lo.users = hi.users = 50;
+  hi.quality = 90;
+  E.step(lo, { noEvents: true });
+  E.step(hi, { noEvents: true });
+  assert.ok(hi.history[1].infra < lo.history[1].infra);
+});
+
+test('scenario-specific text overrides exist for physical AI', async () => {
+  const { setContext } = await import('../js/i18n.js');
+  setContext('physicalai');
+  assert.notEqual(t('role.support'), 'Support');
+  setContext(null);
+  assert.equal(t('role.support'), 'Support');
+});

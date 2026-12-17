@@ -221,7 +221,9 @@ export function step(state, opts = {}) {
   const engOutput = engineers * productivity * brooks;
   const featurePts = engOutput * (p.featureFocus / 100);
   const debtPts = engOutput * (1 - p.featureFocus / 100);
-  const qualityGain = (featurePts * 2.2) / (1 + state.quality / 40);
+  // Data flywheel (physical AI): deployed fleets generate training data that improves autonomy.
+  const flywheel = (sc.dataFlywheel || 0) * Math.log10(1 + startUsers);
+  const qualityGain = (featurePts * 2.2 + flywheel) / (1 + state.quality / 40);
   state.quality = clamp(state.quality + qualityGain - sc.qualityDecay, 0, 100);
   const scaleDebt = Math.max(0, state.users - startUsers) / Math.max(200, sc.tam / 200); // growth strains systems
   state.techDebt = clamp(state.techDebt + featurePts * 1.1 - debtPts * 3 + scaleDebt + 0.3, 0, 100);
@@ -252,7 +254,8 @@ export function step(state, opts = {}) {
   churnRate = clamp(churnRate + effectSum(state, 'churn'), 0.002, 0.6);
 
   // Outages: tech debt and scale make them likelier.
-  const outageP = 0.015 + (state.techDebt / 100) ** 2 * 0.35;
+  // In the physical world, immature autonomy also causes incidents (collisions, dropped loads).
+  const outageP = 0.015 + (state.techDebt / 100) ** 2 * 0.35 + (sc.safetyRisk || 0) * (1 - state.quality / 100);
   let outage = false;
   if (rand(state) < outageP) {
     outage = true;
@@ -274,12 +277,15 @@ export function step(state, opts = {}) {
   // --- P&L ---
   const revenue = state.users * p.price;
   const payroll = monthlyPayroll(state);
-  const infra = sc.infraBase + state.users * sc.infraPerUser * (1 + state.techDebt / 100);
+  // Teleoperation: remote operators cover for the robots' gaps, so per-site cost falls as autonomy rises.
+  const autonomyFactor = sc.teleop ? 1.6 - state.quality / 100 : 1;
+  const infra = (sc.infraBase + state.users * sc.infraPerUser * autonomyFactor * (1 + state.techDebt / 100)) * (state.infraFactor || 1);
+  const hardware = newUsers * (sc.hardwarePerUser || 0) * Math.max(0.5, 1 + effectSum(state, 'hwCost'));
   const overhead = headcount(state) * sc.overheadPerHead;
   const marketing = p.marketing;
   const oneTime = state.pendingCosts.reduce((a, c) => a + c.amount, 0);
   const loanCost = loanPayment(state);
-  const costs = payroll + infra + overhead + marketing + oneTime + loanCost;
+  const costs = payroll + infra + hardware + overhead + marketing + oneTime + loanCost;
   const profit = revenue - costs;
   state.cash += profit;
   state.pendingCosts = [];
@@ -311,9 +317,10 @@ export function step(state, opts = {}) {
   if (state.fundraiseCooldown > 0) state.fundraiseCooldown -= 1;
 
   const metrics = {
-    revenue, payroll, infra, overhead, marketing, oneTime, loanCost, costs, profit,
+    revenue, payroll, infra, hardware, overhead, marketing, oneTime, loanCost, costs, profit,
     newUsers, churned, churnRate: startUsers > 0 ? churned / startUsers : 0, leads, conv, priceRatio, outage,
-    salesMarketingCost: marketing + state.team.sales * sc.salaries.sales * p.salaryLevel + state.team.marketing * sc.salaries.marketing * p.salaryLevel,
+    // In RaaS the robots you deploy are part of what it costs to win a customer.
+    salesMarketingCost: hardware + marketing + state.team.sales * sc.salaries.sales * p.salaryLevel + state.team.marketing * sc.salaries.marketing * p.salaryLevel,
   };
   state.history.push(snapshotMetrics(state, metrics));
 
@@ -377,6 +384,7 @@ export function snapshotMetrics(state, m) {
     overhead: m ? Math.round(m.overhead) : 0,
     marketing: m ? Math.round(m.marketing) : 0,
     oneTime: m ? Math.round(m.oneTime) : 0,
+    hardware: m ? Math.round(m.hardware) : 0,
     loanCost: m ? Math.round(m.loanCost) : 0,
     newUsers: m ? m.newUsers : 0,
     churned: m ? m.churned : 0,

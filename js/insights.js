@@ -17,7 +17,19 @@ export function insights(state) {
   else if (rw !== Infinity && rw < 12) add('warn', 'adv.runwayLow', { n: rw.toFixed(1) }, 'runway');
   else if (rw === Infinity && last.revenue > 0) add('good', 'adv.profitable', {}, 'defaultAlive');
 
-  if (last.outage) add('bad', 'adv.outage', {}, 'techDebt');
+  if (last.outage) add('bad', 'adv.outage', {}, sc.safetyRisk ? 'safety' : 'techDebt');
+
+  // Hardware businesses: unit payback on the robots themselves.
+  if (sc.hardwarePerUser) {
+    const opCost = sc.infraPerUser * (sc.teleop ? 1.6 - state.quality / 100 : 1) * (1 + state.techDebt / 100) * (state.infraFactor || 1);
+    const gp = state.policy.price - opCost;
+    if (gp <= 0) add('bad', 'adv.hwPaybackNever', { gp }, 'teleop');
+    else {
+      const n = sc.hardwarePerUser / gp;
+      if (n > 12 || state.month % 6 === 1) add(n > 24 ? 'bad' : n > 12 ? 'warn' : 'info', 'adv.hwPayback', { hw: sc.hardwarePerUser, gp, n: n.toFixed(1) }, 'raas');
+    }
+    if (last.hardware > Math.max(last.revenue, 1) && last.profit < 0) add('warn', 'adv.capexCrunch', { amount: last.hardware }, 'raas');
+  }
 
   if (last.cac && last.newUsers >= 3) {
     const r = last.ltv / last.cac;

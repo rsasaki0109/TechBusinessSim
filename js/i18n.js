@@ -370,6 +370,102 @@ const S = {
   'event.compliance.choice0.result': ['You are compliant — enterprise deals got easier.', '準拠完了。大企業との商談が進めやすくなりました。'],
   'event.compliance.choice1.result': ['You skipped compliance.', 'コンプライアンス対応を見送りました。'],
 
+  // ---------- Physical AI scenario ----------
+  'scenario.physicalai.name': ['Physical AI robotics startup', 'フィジカルAI ロボティクス・スタートアップ'],
+  'scenario.physicalai.desc': [
+    'AI-powered warehouse picking robots, rented as a service (RaaS). Every new site needs $90k of robots upfront. Autonomy improves with fleet data; until then, remote operators cover the gaps.',
+    'AI搭載の倉庫ピッキングロボットをサービスとして提供（RaaS）。新規拠点ごとに9万ドルのロボットを先行投資。自律性はフリートのデータで向上し、それまでは遠隔オペレーターが穴を埋めます。',
+  ],
+  'scenario.physicalai.goal': ['Reach $30M ARR within 72 months.', '72ヶ月以内にARR 3,000万ドルを達成。'],
+  'kpi.quality@physicalai': ['Autonomy level', '自律レベル'],
+  's.quality@physicalai': ['Autonomy', '自律レベル'],
+  'kpi.users@physicalai': ['Customer sites', '導入拠点数'],
+  's.users@physicalai': ['Sites', '拠点数'],
+  'chart.customers@physicalai': ['Sites', '拠点'],
+  'dec.price@physicalai': ['RaaS fee / site / month', 'RaaS料金（1拠点・月額）'],
+  'role.eng@physicalai': ['Robotics engineers', 'ロボティクスエンジニア'],
+  'role.eng.desc@physicalai': ['ML, controls, perception; build autonomy', 'ML・制御・認識。自律性を開発'],
+  'role.support@physicalai': ['Field engineers', 'フィールドエンジニア'],
+  'role.support.desc@physicalai': ['Install & maintain robots on site (~6 sites each)', 'ロボットの設置・保守（1人約6拠点）'],
+  'role.support.load@physicalai': ['Field load: {users} sites / capacity {cap}', '現場負荷：拠点 {users} ／ 対応能力 {cap}'],
+  'rep.infra@physicalai': ['Teleoperation, maintenance & GPUs', '遠隔操作・保守・GPU'],
+  'adv.supportOverload@physicalai': ['Not enough field engineers ({load} sites/capacity). Robots wait for repairs and customers churn.', 'フィールドエンジニアが不足（拠点/対応能力 {load}）。ロボットが修理待ちになり、顧客が解約します。'],
+  'adv.grossMargin@physicalai': ['Gross margin is only {g}. Teleoperation and maintenance are eating revenue — raise autonomy or the fee.', '粗利率がわずか {g}。遠隔操作と保守が売上を圧迫しています。自律性か料金を上げましょう。'],
+  'rep.hardware': ['Robot hardware for new sites (capex)', '新規拠点のロボット機体（設備投資）'],
+  'log.outage@physicalai': ['Safety incident: a robot collided with a rack (debt {debt}). Customers paused fleets.', '安全事故：ロボットが棚に衝突（負債 {debt}）。顧客がフリートを一時停止。'],
+  'adv.outage@physicalai': ['A safety incident happened. In the physical world, reliability is a license to operate.', '安全事故が発生しました。物理世界では、信頼性は事業を続けるための免許です。'],
+  'adv.lowQuality@physicalai': ['Autonomy is {q}. Remote operators are doing much of the work — that is expensive.', '自律レベルが {q}。作業の多くを遠隔オペレーターが担っており、高コストです。'],
+  'adv.hwPayback': ['Each new site needs {hw} of robots and earns {gp}/mo after operating costs: {n}-month hardware payback.', '新規拠点ごとに {hw} のロボットが必要で、運用費控除後の粗利は月 {gp}。機体の回収期間は {n} ヶ月です。'],
+  'adv.hwPaybackNever': ['Each site costs more to operate than it pays ({gp}/mo). Raise the fee or improve autonomy before deploying more robots.', '拠点の運用費が料金を上回っています（月 {gp}）。ロボットを増やす前に、料金を上げるか自律性を高めましょう。'],
+  'adv.capexCrunch': ['Robot hardware consumed {amount} last month. Fast growth in hardware businesses eats cash.', '先月はロボット機体に {amount} を投じました。ハードウェア事業の急成長は現金を食い尽くします。'],
+  'round.strategic': ['Strategic (humanoid)', '戦略投資（ヒューマノイド）'],
+  'log.safetyRepeat': ['A second, worse incident occurred. Regulators fined you and customers pulled fleets.', 'さらに深刻な二度目の事故が発生。規制当局から罰金を科され、顧客がフリートを撤去しました。'],
+  'log.redesign': ['Engineers started redesigning around commodity parts.', '汎用部品で再設計を開始しました。'],
+
+  'event.safetyIncident.title': ['Near-miss on the warehouse floor', '倉庫で事故寸前のヒヤリハット'],
+  'event.safetyIncident.body': [
+    'A robot misjudged a forklift and stopped centimeters from a worker. Nobody was hurt, but the customer’s safety officer is asking questions.',
+    'ロボットがフォークリフトの動きを誤認し、作業員の数センチ手前で停止。けが人はいませんが、顧客の安全責任者が説明を求めています。',
+  ],
+  'event.safetyIncident.choice0': ['Pause the fleet, root-cause, publish a safety report', 'フリートを停止し、原因究明と安全レポートを公開'],
+  'event.safetyIncident.choice1': ['Ship a quick patch and keep running', '急ぎのパッチを当てて稼働を続ける'],
+  'event.safetyIncident.choice0.result': ['You paused and fixed it properly. Customers trust you more.', '停止して根本対策を実施。顧客からの信頼が高まりました。'],
+  'event.safetyIncident.choice1.result': ['You kept the robots running…', 'ロボットを稼働させ続けました…'],
+
+  'event.pilotPurgatory.title': ['A giant retailer wants a pilot', '大手小売がPoCを希望'],
+  'event.pilotPurgatory.body': [
+    'A household-name retailer wants a 6-month paid-by-you pilot in one warehouse “before deciding on a rollout”. Big logo — but pilots often never convert.',
+    '誰もが知る小売大手が「全面導入を判断する前に」1倉庫で6ヶ月のPoCを希望。費用はこちら持ち。大きな実績になり得ますが、PoCは本導入に至らないことも多いものです。',
+  ],
+  'event.pilotPurgatory.choice0': ['Do a big free pilot ($120k)', '大規模な無償PoCを実施（12万ドル）'],
+  'event.pilotPurgatory.choice1': ['Offer a small paid pilot with success criteria ($30k)', '成功基準つきの小規模有償PoCを提案（3万ドル）'],
+  'event.pilotPurgatory.choice2': ['Decline: we only do real deployments', '断る：本導入のみ対応'],
+  'event.pilotPurgatory.choice0.result': ['The pilot is running. The logo helps your pipeline.', 'PoCが始まりました。大手の実績が商談に効いています。'],
+  'event.pilotPurgatory.choice1.result': ['They agreed to clear success criteria. Smart.', '明確な成功基準に合意してもらえました。賢明です。'],
+  'event.pilotPurgatory.choice2.result': ['They went with a competitor’s pilot.', '競合のPoCが採用されました。'],
+
+  'event.simToReal.title': ['Build a simulation pipeline?', 'シミュレーション基盤を作るか？'],
+  'event.simToReal.body': [
+    'Your team tests every model change on real robots, which is slow. A photorealistic simulator with domain randomization could speed up iteration — if sim-to-real transfer works.',
+    'チームはモデル変更のたびに実機でテストしており、時間がかかっています。ドメインランダム化を用いたフォトリアルなシミュレーターがあれば反復が速くなります（Sim-to-Realがうまくいけば）。',
+  ],
+  'event.simToReal.choice0': ['Invest $80k in simulation', 'シミュレーションに8万ドル投資'],
+  'event.simToReal.choice1': ['Keep testing on real hardware', '実機テストを続ける'],
+  'event.simToReal.choice0.result': ['Simulation is live. Iteration got much faster.', 'シミュレーション基盤が稼働。反復が大幅に速くなりました。'],
+  'event.simToReal.choice1.result': ['You kept testing on hardware. Slow, but real.', '実機テストを継続。遅いですが確実です。'],
+
+  'event.supplyShock.title': ['Actuator & chip shortage', 'アクチュエーターと半導体の供給不足'],
+  'event.supplyShock.body': [
+    'Lead times for motors and edge-AI chips jumped to 9 months. Robot costs will spike for the next half year.',
+    'モーターとエッジAIチップのリードタイムが9ヶ月に延びました。今後半年、ロボットのコストが急騰します。',
+  ],
+  'event.supplyShock.choice0': ['Pre-buy inventory now ($250k)', '今すぐ在庫を先行購入（25万ドル）'],
+  'event.supplyShock.choice1': ['Pay spot prices as you go', 'その都度スポット価格で調達'],
+  'event.supplyShock.choice2': ['Redesign around commodity parts', '汎用部品で再設計する'],
+  'event.supplyShock.choice0.result': ['Inventory secured — cash tied up in parts.', '在庫を確保。現金が部品に固定されました。'],
+  'event.supplyShock.choice1.result': ['Hardware costs jumped 50%.', '機体コストが50%上昇しました。'],
+  'event.supplyShock.choice2.result': ['The redesign slows engineering now but cuts long-term costs.', '再設計で当面は開発が遅れますが、長期的なコストが下がります。'],
+
+  'event.foundationModel.title': ['A robot foundation model is released', 'ロボット基盤モデルが公開'],
+  'event.foundationModel.body': [
+    'A major lab open-sourced a vision-language-action model trained on millions of robot episodes. Adopting it could jump your autonomy — but it is big, GPU-hungry, and you would need to rebuild your stack around it.',
+    '大手研究機関が、数百万エピソードのロボットデータで学習したVLA（Vision-Language-Action）モデルを公開。導入すれば自律性が跳ね上がる可能性がありますが、巨大でGPUを大量に使い、スタックの作り直しが必要です。',
+  ],
+  'event.foundationModel.choice0': ['Adopt it and fine-tune on your fleet data', '導入して自社フリートのデータでファインチューニング'],
+  'event.foundationModel.choice1': ['Stay with your own specialized models', '自社の特化型モデルを使い続ける'],
+  'event.foundationModel.choice0.result': ['Autonomy jumped. GPU bills and integration debt rose too.', '自律性が向上。GPU費用と統合の負債も増えました。'],
+  'event.foundationModel.choice1.result': ['You kept your focused stack. Some engineers wanted to try it.', '特化型スタックを維持。試したがったエンジニアもいました。'],
+
+  'event.humanoidHype.title': ['“Pivot to humanoids!”', '「ヒューマノイドにピボットしよう！」'],
+  'event.humanoidHype.body': [
+    'Humanoid robots are the hottest thing in tech. A strategic investor offers $3M for 15% if you pivot your roadmap to a general-purpose humanoid.',
+    'ヒューマノイドロボットがテック業界で最も熱い話題に。ロードマップを汎用ヒューマノイドに切り替えるなら、戦略投資家が株式15%で300万ドルを出すと提案。',
+  ],
+  'event.humanoidHype.choice0': ['Take the money and pivot', '資金を受けてピボットする'],
+  'event.humanoidHype.choice1': ['Stay focused on warehouse picking', '倉庫ピッキングに集中し続ける'],
+  'event.humanoidHype.choice0.result': ['Cash and buzz — but your product regressed while the team chased a new form factor.', '資金と話題を得ましたが、チームが新しい形態を追う間にプロダクトは後退しました。'],
+  'event.humanoidHype.choice1.result': ['You stayed focused on the customer problem you can solve today.', '今日解決できる顧客の課題に集中し続けました。'],
+
   // ---------- Glossary ----------
   'gloss.title': ['Glossary — business concepts for engineers', '用語集 — エンジニアのためのビジネス概念'],
   'gloss.formula': ['Formula', '計算式'],
@@ -595,6 +691,78 @@ export const CONCEPTS = {
     ],
     formula: '—',
   },
+  raas: {
+    name: ['Robotics-as-a-Service & hardware payback', 'RaaS（Robotics-as-a-Service）と機体の回収期間'],
+    body: [
+      'Instead of selling robots, you own them and charge a monthly fee. Customers avoid capex, you get recurring revenue — but you pay for the hardware upfront, so growth burns cash until each robot pays itself back.',
+      'ロボットを販売せず自社で保有し、月額で提供するモデル。顧客は設備投資を避けられ、あなたは継続収益を得ますが、機体代を先に払うため、各ロボットの投資を回収するまで成長は現金を消費します。',
+    ],
+    formula: 'payback = hardware per site / (fee − teleop & maintenance per site)',
+  },
+  dataFlywheel: {
+    name: ['Data flywheel', 'データフライホイール'],
+    body: [
+      'More deployed robots → more real-world data → better models → higher autonomy → better product → more deployments. Early deployments are worth more than their revenue.',
+      '導入ロボットが増える → 実世界データが増える → モデルが改善 → 自律性が上がる → 製品が良くなる → さらに導入が増える。初期の導入は売上以上の価値があります。',
+    ],
+    formula: 'autonomy gain ∝ engineering + log10(1 + sites)',
+  },
+  teleop: {
+    name: ['Teleoperation & human-in-the-loop', '遠隔操作とヒューマン・イン・ザ・ループ'],
+    body: [
+      'Robots that cannot handle an edge case call a remote human operator. This lets you ship before full autonomy, but operator cost scales with your fleet until autonomy improves.',
+      '対応できない状況に遭遇したロボットは遠隔のオペレーターを呼びます。完全自律の前に出荷できますが、自律性が上がるまでオペレーター費用はフリートに比例して増えます。',
+    ],
+    formula: 'per-site cost × (1.6 − autonomy/100)',
+  },
+  simToReal: {
+    name: ['Sim-to-real', 'Sim-to-Real'],
+    body: [
+      'Training and testing in simulation is fast and safe, but the “reality gap” means behaviours may not transfer to real robots. Domain randomization and real-world validation narrow the gap.',
+      'シミュレーションでの学習・テストは速く安全ですが、「リアリティギャップ」により実機では同じように動かないことがあります。ドメインランダム化と実機検証でギャップを縮めます。',
+    ],
+    formula: '—',
+  },
+  safety: {
+    name: ['Safety in physical AI', 'フィジカルAIの安全性'],
+    body: [
+      'Software bugs lose data; robot bugs can hurt people. Incidents shut down deployments and invite regulation. Safety cases, root-cause analysis and transparency are part of the product.',
+      'ソフトウェアのバグはデータを失いますが、ロボットのバグは人を傷つけ得ます。事故は導入停止や規制を招きます。セーフティケース・根本原因分析・透明性はプロダクトの一部です。',
+    ],
+    formula: 'incident risk ↑ with tech debt and low autonomy',
+  },
+  pilots: {
+    name: ['Pilot purgatory', 'PoC地獄'],
+    body: [
+      'Enterprises love pilots; many never convert to rollouts. Paid pilots with written success criteria and a pre-agreed path to deployment avoid burning cash on proofs-of-concept.',
+      '大企業はPoCを好みますが、その多くは本導入に至りません。成功基準と本導入への道筋を事前に合意した有償PoCにすれば、検証で現金を浪費せずに済みます。',
+    ],
+    formula: '—',
+  },
+  supplyChain: {
+    name: ['Supply chain & BOM cost', 'サプライチェーンと部品原価（BOM）'],
+    body: [
+      'Hardware startups depend on suppliers. Lead times, shortages and minimum order quantities affect both cost and how fast you can grow. Designing for commodity parts reduces risk.',
+      'ハードウェアスタートアップはサプライヤーに依存します。リードタイム・供給不足・最低発注数量がコストと成長速度を左右します。汎用部品で設計するとリスクが下がります。',
+    ],
+    formula: '—',
+  },
+  foundationModels: {
+    name: ['Robot foundation models', 'ロボット基盤モデル'],
+    body: [
+      'Large vision-language-action models trained on diverse robot data can generalize to new tasks. Build vs adopt: adopting saves research time but adds compute cost and dependency; your proprietary fleet data becomes the moat.',
+      '多様なロボットデータで学習した大規模VLAモデルは新しいタスクにも汎化し得ます。自作か採用か：採用は研究時間を節約しますが計算コストと依存が増え、自社フリートのデータが競争優位の源泉になります。',
+    ],
+    formula: '—',
+  },
+  focus: {
+    name: ['Focus vs hype', 'フォーカスとハイプ'],
+    body: [
+      'Hype cycles bring easy money for whatever is fashionable. Pivoting away from a working customer problem resets your progress; startups usually die of indigestion, not starvation.',
+      'ハイプサイクルは流行のものに簡単にお金をもたらします。機能している顧客課題から離れるピボットは進捗をリセットします。スタートアップは飢餓より消化不良で死ぬことが多いのです。',
+    ],
+    formula: '—',
+  },
   debtVsEquity: {
     name: ['Debt vs equity financing', 'デット vs エクイティ'],
     body: [
@@ -633,7 +801,7 @@ export function fmtMoney(n) {
 export const fmtPct = (x, d = 1) => (x == null || !isFinite(x) ? '—' : `${(x * 100).toFixed(d)}%`);
 export const fmtNum = (n) => (n == null ? '—' : Math.round(n).toLocaleString('en-US'));
 
-const MONEY = new Set(['amount', 'pre', 'value', 'fee', 'salary', 'stake', 'mrr', 'val']);
+const MONEY = new Set(['amount', 'pre', 'value', 'fee', 'salary', 'stake', 'mrr', 'val', 'hw', 'gp']);
 const PCT = new Set(['dilution', 'odds', 'c', 'g', 'p']);
 
 function fmtParam(k, v) {
@@ -647,8 +815,12 @@ function fmtParam(k, v) {
   return String(v);
 }
 
+// Scenario context: a key "foo@physicalai" overrides "foo" while that scenario is played.
+let ctx = null;
+export const setContext = (c) => (ctx = c);
+
 export function t(key, params = {}) {
-  const e = S[key];
+  const e = (ctx && S[key + '@' + ctx]) || S[key];
   let s = e ? e[idx()] : key;
   return s.replace(/\{(\w+)\}/g, (_, k) => (k in params ? fmtParam(k, params[k]) : `{${k}}`));
 }
