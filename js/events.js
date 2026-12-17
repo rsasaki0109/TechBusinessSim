@@ -453,4 +453,153 @@ export const EVENTS = [
       { tone: 'good', apply: (s) => (s.morale = c100(s.morale + 3)) },
     ],
   },
+  // ---------- Autonomous driving ----------
+  {
+    id: 'avCrash',
+    concept: 'safety',
+    when: (s) => s.scenario === 'autonomous' && s.month > 3 && s.quality < 80,
+    weight: 1.4,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'incident', amount: 300000 });
+          addEffect(s, 'leads', -0.5, 2);
+          s.quality = c100(s.quality + 3);
+          s.techDebt = c100(s.techDebt - 6);
+        },
+      },
+      {
+        tone: 'bad',
+        apply: (s, h) => {
+          if (h.rand() < 0.6) {
+            addEffect(s, 'leads', -0.95, 4);
+            addEffect(s, 'churn', 0.08, 4);
+            s.brand = c100(s.brand - 30);
+            s.permitFreeze = 12;
+            s.log.push({ month: s.month, key: 'log.permitSuspended', params: {}, tone: 'bad' });
+          }
+        },
+      },
+    ],
+  },
+  {
+    id: 'lidarDebate',
+    concept: 'sensors',
+    once: true,
+    when: (s) => s.scenario === 'autonomous' && s.month > 5,
+    choices: [
+      {
+        tone: 'neutral',
+        apply: (s) => {
+          addEffect(s, 'hwCost', -0.35, 999);
+          s.quality = c100(s.quality - 10);
+          addEffect(s, 'productivity', -0.15, 6);
+        },
+      },
+      { tone: 'neutral', apply: () => {} },
+    ],
+  },
+  {
+    id: 'hdMaps',
+    concept: 'odd',
+    once: true,
+    when: (s) => s.scenario === 'autonomous' && s.month > 8,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          addEffect(s, 'productivity', -0.25, 4);
+          s.cityCostFactor = (s.cityCostFactor || 1) * 0.5;
+        },
+      },
+      { tone: 'neutral', apply: () => {} },
+    ],
+  },
+  {
+    id: 'cityHearing',
+    concept: 'regulation',
+    when: (s) => s.scenario === 'autonomous' && s.month > 6,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'compliance', amount: 100000 });
+          s.brand = c100(s.brand + 8);
+          s.permitFreeze = 0;
+        },
+      },
+      {
+        tone: 'neutral',
+        apply: (s, h) => {
+          s.pendingCosts.push({ key: 'lobbying', amount: 200000 });
+          if (h.rand() < 0.4) {
+            s.brand = c100(s.brand - 15);
+            s.permitFreeze = Math.max(s.permitFreeze || 0, 6);
+            s.log.push({ month: s.month, key: 'log.lobbyBackfire', params: {}, tone: 'bad' });
+          }
+        },
+      },
+    ],
+  },
+  {
+    id: 'oemDeal',
+    concept: 'partnerships',
+    once: true,
+    when: (s) => s.scenario === 'autonomous' && s.month > 10,
+    choices: [
+      {
+        tone: 'neutral',
+        apply: (s) => {
+          addEffect(s, 'hwCost', -0.3, 36);
+          s.founderShare *= 0.9;
+          s.investors.forEach((i) => (i.share *= 0.9));
+          s.investors.push({ round: 'oem', amount: 0, share: 0.1, month: s.month });
+        },
+      },
+      { tone: 'neutral', apply: () => {} },
+    ],
+  },
+  {
+    id: 'longTail',
+    concept: 'longTail',
+    when: (s) => s.scenario === 'autonomous' && s.quality >= 40,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'dataCollection', amount: 250000 });
+          s.quality = c100(s.quality + 4);
+        },
+      },
+      {
+        tone: 'neutral',
+        apply: (s) => {
+          s.infraFactor = (s.infraFactor || 1) * 1.08;
+        },
+      },
+    ],
+  },
+  {
+    id: 'driverProtest',
+    concept: 'stakeholders',
+    once: true,
+    when: (s) => s.scenario === 'autonomous' && s.users > 3000,
+    choices: [
+      {
+        tone: 'good',
+        apply: (s) => {
+          s.pendingCosts.push({ key: 'community', amount: 150000 });
+          s.brand = c100(s.brand + 6);
+        },
+      },
+      {
+        tone: 'bad',
+        apply: (s) => {
+          s.brand = c100(s.brand - 10);
+          addEffect(s, 'leads', -0.2, 3);
+        },
+      },
+    ],
+  },
 ];

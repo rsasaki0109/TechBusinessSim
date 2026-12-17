@@ -466,6 +466,119 @@ const S = {
   'event.humanoidHype.choice0.result': ['Cash and buzz — but your product regressed while the team chased a new form factor.', '資金と話題を得ましたが、チームが新しい形態を追う間にプロダクトは後退しました。'],
   'event.humanoidHype.choice1.result': ['You stayed focused on the customer problem you can solve today.', '今日解決できる顧客の課題に集中し続けました。'],
 
+  // ---------- Autonomous driving scenario ----------
+  'scenario.autonomous.name': ['Autonomous driving (robotaxi)', '自動運転（ロボタクシー）'],
+  'scenario.autonomous.desc': [
+    'Run a driverless ride-hailing service. Until autonomy is good enough, a paid safety driver rides in every car. Grow city by city: each new operating area needs higher autonomy and costly mapping.',
+    '無人の配車サービスを運営。自律性が十分になるまでは、全車両に有償のセーフティドライバーが同乗します。都市ごとに拡大し、新しい運行エリアにはより高い自律性と高額なマッピング費用が必要です。',
+  ],
+  'scenario.autonomous.goal': ['Reach $100M ARR within 84 months.', '84ヶ月以内にARR 1億ドルを達成。'],
+  'kpi.quality@autonomous': ['Autonomy level', '自律レベル'],
+  's.quality@autonomous': ['Autonomy', '自律レベル'],
+  'kpi.users@autonomous': ['Monthly riders', '月間利用者数'],
+  's.users@autonomous': ['Riders', '利用者'],
+  'chart.customers@autonomous': ['Riders', '利用者'],
+  'dec.price@autonomous': ['Fare level (avg spend / rider / month)', '運賃水準（利用者1人あたり月間平均支出）'],
+  'role.eng@autonomous': ['Autonomy engineers', '自動運転エンジニア'],
+  'role.eng.desc@autonomous': ['Perception, planning, simulation, safety', '認識・計画・シミュレーション・安全性'],
+  'role.support@autonomous': ['Fleet operations', 'フリート運用'],
+  'role.support.desc@autonomous': ['Depots, charging, cleaning, rider support', '車両基地・充電・清掃・利用者サポート'],
+  'role.support.load@autonomous': ['Ops load: {users} riders / capacity {cap}', '運用負荷：利用者 {users} ／ 対応能力 {cap}'],
+  'rep.infra@autonomous': ['Safety drivers, remote assistance, insurance, compute', 'セーフティドライバー・遠隔支援・保険・計算資源'],
+  'rep.hardware@autonomous': ['New vehicles & sensors (capex)', '新規車両とセンサー（設備投資）'],
+  'log.outage@autonomous': ['A robotaxi stalled in an intersection and blocked traffic (debt {debt}). It went viral.', 'ロボタクシーが交差点で立ち往生し交通を妨げました（負債 {debt}）。SNSで拡散。'],
+  'adv.outage@autonomous': ['A public incident happened. Every robotaxi mistake is on the evening news.', '公の場でインシデントが発生。ロボタクシーのミスはすべてニュースになります。'],
+  'adv.lowQuality@autonomous': ['Autonomy is {q}. Remote assistants intervene constantly.', '自律レベルが {q}。遠隔支援が頻繁に介入しています。'],
+  'adv.supportOverload@autonomous': ['Fleet operations are overloaded ({load}). Dirty, uncharged cars mean bad rides and churn.', 'フリート運用が過負荷（{load}）。汚れた車や充電切れは体験を損ない、解約につながります。'],
+  'adv.grossMargin@autonomous': ['Gross margin is only {g}. Safety drivers and remote assistance are eating fares.', '粗利率がわずか {g}。セーフティドライバーと遠隔支援が運賃を食っています。'],
+  'adv.safetyDrivers': ['Autonomy {q} < {need}: a paid safety driver still rides in every car. Reaching {need} cuts per-ride cost sharply.', '自律レベル {q} < {need}：まだ全車両に有償のセーフティドライバーが同乗しています。{need} に到達すると1乗車あたりのコストが大きく下がります。'],
+  'adv.expandReady': ['This city is filling up. You can launch in a new city now ({amount}).', 'この都市は飽和しつつあります。新しい都市に進出できます（{amount}）。'],
+  'adv.expandBlocked': ['This city is filling up, but the next city needs autonomy {need}.', 'この都市は飽和しつつありますが、次の都市には自律レベル {need} が必要です。'],
+  'dec.cities': ['Operating areas', '運行エリア'],
+  'dec.citiesNow': ['Cities: {n} · market {riders} riders', '{n} 都市 ・ 市場規模 {riders} 人'],
+  'dec.cityLaunch': ['Launch city #{n} ({amount})', '{n} 都市目に進出（{amount}）'],
+  'dec.cityNeed': ['Next city needs autonomy {need} (now {q}).', '次の都市には自律レベル {need} が必要（現在 {q}）。'],
+  'dec.cityFrozen': ['Regulators froze new permits for {n} more month(s).', '規制当局が新規許可を凍結中（あと {n} ヶ月）。'],
+  'dec.cityMax': ['All target cities launched.', '目標の全都市に進出済み。'],
+  'dec.driverless': ['Driverless at autonomy ≥ {need}', '自律レベル {need} 以上で無人運行'],
+  'log.cityLaunch': ['Launched operations in city #{n}.', '{n} 都市目で運行を開始しました。'],
+  'log.permitSuspended': ['Regulators suspended your permit after the cover-up surfaced. New riders frozen, expansion frozen for a year.', '隠蔽が発覚し、規制当局が許可を停止。新規利用者の獲得と都市拡大が1年間凍結されました。'],
+  'log.lobbyBackfire': ['Your lobbying campaign leaked and backfired. New permits frozen.', 'ロビー活動が報道され逆効果に。新規許可が凍結されました。'],
+  'adv.hwPayback@autonomous': ['Each new rider needs {hw} of vehicle capacity and earns {gp}/mo after operating costs: {n}-month vehicle payback.', '利用者1人の追加ごとに {hw} の車両キャパシティが必要で、運用費控除後の粗利は月 {gp}。車両の回収期間は {n} ヶ月です。'],
+  'adv.hwPaybackNever@autonomous': ['Each ride costs more to operate than the fare ({gp}/mo per rider). Raise fares or reach driverless autonomy before scaling the fleet.', '運行コストが運賃を上回っています（利用者1人あたり月 {gp}）。フリート拡大の前に運賃を上げるか、無人運行レベルの自律性に到達しましょう。'],
+  'adv.capexCrunch@autonomous': ['New vehicles consumed {amount} last month. Fleet growth eats cash.', '先月は新規車両に {amount} を投じました。フリートの拡大は現金を食い尽くします。'],
+  'round.oem': ['Automaker (strategic)', '自動車メーカー（戦略）'],
+
+  'event.avCrash.title': ['A robotaxi was involved in a collision', 'ロボタクシーが衝突事故に関与'],
+  'event.avCrash.body': [
+    'One of your cars struck a cyclist who ran a red light. Minor injuries. Your logs show the car could have braked earlier. Regulators and journalists are calling.',
+    '自社の車両が信号無視の自転車と接触。軽傷です。ログを見ると、車両はもっと早くブレーキをかけられた可能性があります。規制当局と記者から問い合わせが来ています。',
+  ],
+  'event.avCrash.choice0': ['Ground the fleet, share full logs with regulators, publish a report', 'フリートを運休し、全ログを当局に提出し、報告書を公開'],
+  'event.avCrash.choice1': ['Say the cyclist was at fault and keep operating', '自転車側の過失だと主張し運行を継続'],
+  'event.avCrash.choice0.result': ['You grounded the fleet and were fully transparent. Painful, but your license to operate survived.', '運休し完全に情報開示しました。痛手ですが、事業許可は守られました。'],
+  'event.avCrash.choice1.result': ['You kept operating…', '運行を続けました…'],
+
+  'event.lidarDebate.title': ['LiDAR or cameras only?', 'LiDARかカメラのみか？'],
+  'event.lidarDebate.body': [
+    'LiDAR is a big part of each vehicle’s cost. Some argue cameras plus massive data are enough. Dropping LiDAR cuts hardware cost permanently, but your current models depend on it.',
+    'LiDARは車両コストの大きな割合を占めます。カメラと大量のデータで十分だという主張もあります。LiDARをやめれば機体コストは恒久的に下がりますが、現在のモデルはLiDARに依存しています。',
+  ],
+  'event.lidarDebate.choice0': ['Go camera-only (−35% vehicle cost, autonomy setback)', 'カメラのみにする（車両コスト−35%、自律性が後退）'],
+  'event.lidarDebate.choice1': ['Keep sensor redundancy', 'センサーの冗長性を維持'],
+  'event.lidarDebate.choice0.result': ['You removed LiDAR. Cheaper cars, but the team must re-earn the lost autonomy.', 'LiDARを廃止。車両は安くなりましたが、失った自律性を取り戻す必要があります。'],
+  'event.lidarDebate.choice1.result': ['You kept LiDAR for redundancy.', '冗長性のためLiDARを維持しました。'],
+
+  'event.hdMaps.title': ['HD maps or map-less driving?', '高精度地図か、地図なし走行か？'],
+  'event.hdMaps.body': [
+    'Every new city requires expensive centimeter-level HD mapping. Investing in a map-light stack that generalizes would slow development now but halve the cost of launching new cities.',
+    '新しい都市ごとに高額なセンチメートル級の高精度地図作成が必要です。汎化する地図依存の少ないスタックに投資すれば、当面は開発が遅れますが、都市進出コストが半分になります。',
+  ],
+  'event.hdMaps.choice0': ['Invest in map-light generalization', '地図依存の少ない汎化に投資'],
+  'event.hdMaps.choice1': ['Keep relying on HD maps', '高精度地図に頼り続ける'],
+  'event.hdMaps.choice0.result': ['Expansion will be much cheaper from now on.', '今後の都市進出が大幅に安くなります。'],
+  'event.hdMaps.choice1.result': ['You kept the proven HD-map approach.', '実績のある高精度地図方式を維持しました。'],
+
+  'event.cityHearing.title': ['City council hearing on robotaxis', 'ロボタクシーに関する市議会公聴会'],
+  'event.cityHearing.body': [
+    'A city council is debating new rules for driverless vehicles. You can share safety data openly with the public, or hire lobbyists to push for lighter rules.',
+    '市議会が無人車両の新ルールを審議中。安全データを一般に公開するか、ロビイストを雇って規制緩和を働きかけるか。',
+  ],
+  'event.cityHearing.choice0': ['Publish safety data and testify openly ($100k)', '安全データを公開し、公聴会で証言（10万ドル）'],
+  'event.cityHearing.choice1': ['Hire lobbyists ($200k)', 'ロビイストを雇う（20万ドル）'],
+  'event.cityHearing.choice0.result': ['Transparency built public trust.', '透明性が市民の信頼を築きました。'],
+  'event.cityHearing.choice1.result': ['The lobbyists went to work.', 'ロビイストが動き出しました。'],
+
+  'event.oemDeal.title': ['An automaker wants to partner', '自動車メーカーが提携を希望'],
+  'event.oemDeal.body': [
+    'A major automaker offers purpose-built vehicles at 30% off for three years, in exchange for 10% of your company and exclusivity.',
+    '大手自動車メーカーが、自社株式10%と独占契約と引き換えに、専用車両を3年間30%引きで供給すると提案。',
+  ],
+  'event.oemDeal.choice0': ['Accept (cheaper cars, 10% equity, exclusivity)', '受ける（車両が安くなる、株式10%、独占）'],
+  'event.oemDeal.choice1': ['Stay independent', '独立を保つ'],
+  'event.oemDeal.choice0.result': ['Vehicles got cheaper; you gave up equity and flexibility.', '車両は安くなりましたが、株式と柔軟性を手放しました。'],
+  'event.oemDeal.choice1.result': ['You stayed independent of any automaker.', '特定の自動車メーカーに依存しない道を選びました。'],
+
+  'event.longTail.title': ['The long tail strikes', 'ロングテールの壁'],
+  'event.longTail.body': [
+    'Construction zones, police hand signals, a parade… your cars freeze on rare situations and call remote assistance. You can run a targeted data-collection and simulation campaign, or just staff more remote assistants.',
+    '工事区間、警察官の手信号、パレード… 車両がまれな状況で停止し、遠隔支援を呼んでいます。対象を絞ったデータ収集とシミュレーションを行うか、遠隔支援の人員を増やすか。',
+  ],
+  'event.longTail.choice0': ['Targeted data campaign ($250k)', '対象を絞ったデータ収集（25万ドル）'],
+  'event.longTail.choice1': ['Staff more remote assistants (ongoing cost)', '遠隔支援の人員を増やす（継続コスト）'],
+  'event.longTail.choice0.result': ['The edge cases are now in your training set.', 'エッジケースが学習データに加わりました。'],
+  'event.longTail.choice1.result': ['Humans cover the gaps — at a recurring cost.', '人が穴を埋めます（継続的なコストで）。'],
+
+  'event.driverProtest.title': ['Taxi drivers protest', 'タクシー運転手の抗議'],
+  'event.driverProtest.body': [
+    'Ride-hail and taxi drivers are protesting outside city hall about job losses from robotaxis.',
+    '配車サービスやタクシーの運転手が、ロボタクシーによる雇用喪失に抗議して市役所前でデモを行っています。',
+  ],
+  'event.driverProtest.choice0': ['Fund a retraining program for fleet-ops jobs ($150k)', 'フリート運用職への再訓練プログラムを支援（15万ドル）'],
+  'event.driverProtest.choice1': ['Ignore it: progress is inevitable', '無視する：技術の進歩は止められない'],
+  'event.driverProtest.choice0.result': ['Some drivers joined your operations team. Good press.', '一部の運転手が運用チームに加わりました。好意的な報道も。'],
+  'event.driverProtest.choice1.result': ['The story turned against you.', '世論はあなたに否定的になりました。'],
+
   // ---------- Glossary ----------
   'gloss.title': ['Glossary — business concepts for engineers', '用語集 — エンジニアのためのビジネス概念'],
   'gloss.formula': ['Formula', '計算式'],
@@ -760,6 +873,62 @@ export const CONCEPTS = {
     body: [
       'Hype cycles bring easy money for whatever is fashionable. Pivoting away from a working customer problem resets your progress; startups usually die of indigestion, not starvation.',
       'ハイプサイクルは流行のものに簡単にお金をもたらします。機能している顧客課題から離れるピボットは進捗をリセットします。スタートアップは飢餓より消化不良で死ぬことが多いのです。',
+    ],
+    formula: '—',
+  },
+  odd: {
+    name: ['Operational Design Domain (ODD) & city expansion', '運行設計領域（ODD）と都市展開'],
+    body: [
+      'An autonomous system is only validated for specific conditions: areas, roads, weather, speeds. Expanding the ODD (new cities) needs more capability, mapping and permits — growth is gated by technology, not just demand.',
+      '自動運転システムは特定の条件（地域・道路・天候・速度）でのみ検証されています。ODDの拡大（新都市への進出）には、より高い性能・地図・許認可が必要です。成長は需要だけでなく技術にも制約されます。',
+    ],
+    formula: 'market = riders per city × cities; next city needs higher autonomy',
+  },
+  safetyDrivers: {
+    name: ['Safety drivers & the path to driverless', 'セーフティドライバーと無人化への道'],
+    body: [
+      'Before a robotaxi is safe enough, a paid human sits behind the wheel — so each ride costs more than a normal taxi. The business only works after removing the driver. That is why autonomy level is the key driver of unit economics.',
+      'ロボタクシーが十分安全になるまでは有償の人間が運転席に座るため、1乗車あたりのコストは普通のタクシーより高くなります。ドライバーを外して初めて事業が成り立ちます。だからこそ自律レベルがユニットエコノミクスを決めるのです。',
+    ],
+    formula: 'per-rider cost × (1.6 − autonomy/100) × 1.6 while autonomy < 60',
+  },
+  longTail: {
+    name: ['The long tail of edge cases', 'エッジケースのロングテール'],
+    body: [
+      'Getting to 90% autonomy is fast; each extra “nine” of reliability is much harder, because the remaining failures are rare and diverse. Data collection, simulation and remote assistance are the tools.',
+      '自律性90%までは速く到達できますが、信頼性の「9」を1つ増やすたびに格段に難しくなります。残る失敗はまれで多様だからです。データ収集・シミュレーション・遠隔支援が対策です。',
+    ],
+    formula: 'autonomy gain ÷ difficulty, diminishing as autonomy rises',
+  },
+  sensors: {
+    name: ['Sensor strategy (LiDAR vs camera)', 'センサー戦略（LiDAR vs カメラ）'],
+    body: [
+      'Redundant sensors (LiDAR, radar, cameras) make perception more robust but cost more per vehicle. Camera-only is cheaper and scales, but needs more data and model capability. A classic cost-vs-risk architecture decision.',
+      '冗長なセンサー（LiDAR・レーダー・カメラ）は認識を頑健にしますが、車両あたりのコストが上がります。カメラのみは安くスケールしますが、より多くのデータとモデル性能が必要です。コストとリスクの典型的なアーキテクチャ判断です。',
+    ],
+    formula: '—',
+  },
+  regulation: {
+    name: ['Regulation & license to operate', '規制と事業許可'],
+    body: [
+      'In regulated industries, governments decide whether you can operate at all. Trust built through transparency compounds; a loss of trust can freeze your growth for years.',
+      '規制産業では、そもそも事業ができるかどうかを政府が決めます。透明性で築いた信頼は積み上がり、信頼を失えば成長が何年も止まり得ます。',
+    ],
+    formula: '—',
+  },
+  partnerships: {
+    name: ['Strategic partnerships', '戦略的提携'],
+    body: [
+      'Partners (like automakers) can provide cheaper supply, distribution or credibility. The price is often equity, exclusivity and dependence — read the terms as carefully as a funding round.',
+      'パートナー（自動車メーカーなど）は安価な供給・販路・信用を提供してくれます。その代償は株式・独占・依存であることが多く、資金調達と同じくらい慎重に条件を読む必要があります。',
+    ],
+    formula: '—',
+  },
+  stakeholders: {
+    name: ['Stakeholders & social license', 'ステークホルダーと社会的受容'],
+    body: [
+      'Automation affects workers, cities and the public — not only customers. Companies that manage the transition well keep public support; those that ignore it face backlash and political risk.',
+      '自動化は顧客だけでなく、労働者・都市・市民に影響します。移行をうまく管理する企業は支持を保ち、無視する企業は反発と政治的リスクに直面します。',
     ],
     formula: '—',
   },

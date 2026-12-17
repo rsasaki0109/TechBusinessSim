@@ -164,3 +164,22 @@ test('scenario-specific text overrides exist for physical AI', async () => {
   setContext(null);
   assert.equal(t('role.support'), 'Support');
 });
+
+test('autonomous driving: city expansion needs autonomy and grows the market', () => {
+  const s = E.newGame('autonomous', 3);
+  const m0 = E.marketSize(s);
+  assert.equal(E.canExpandCity(s).reason, 'autonomy');
+  s.quality = 99;
+  assert.ok(E.expandCity(s));
+  assert.equal(s.cities, 2);
+  assert.equal(E.marketSize(s), m0 * 2);
+  assert.ok(E.cityRequirement(s) > SCENARIOS.autonomous.cityAutonomyBase);
+});
+
+test('autonomous driving: safety drivers make rides costlier below the driverless threshold', () => {
+  const s = E.newGame('autonomous', 3);
+  s.quality = SCENARIOS.autonomous.driverlessAt - 1;
+  const withDriver = E.teleopFactor(s);
+  s.quality = SCENARIOS.autonomous.driverlessAt;
+  assert.ok(E.teleopFactor(s) < withDriver * 0.7);
+});

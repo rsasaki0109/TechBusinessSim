@@ -163,4 +163,53 @@ export const SCENARIOS = {
     minValuation: 8000000,
     goal: { kind: 'arr', target: 30000000, check: (s) => s.users * s.policy.price * 12 >= 30000000 },
   },
+  autonomous: {
+    id: 'autonomous',
+    icon: '🚕',
+    months: 84,
+    fundraising: true,
+    // Robotaxi: riders pay per trip (price = average monthly spend per active rider).
+    startCash: 6000000,
+    startUsers: 300,
+    startQuality: 30,
+    startPrice: 45,
+    startMarketing: 20000,
+    startTeam: { eng: 6, sales: 0, marketing: 0, support: 1 },
+    priceRange: [5, 200, 1],
+    marketingRange: [0, 500000, 5000],
+    tam: 60000, // riders per city
+    cityLaunchCost: 1500000, // mapping, depots, permits, local ops
+    cityAutonomyBase: 45, // autonomy needed for the 2nd city…
+    cityAutonomyStep: 7, // …and more for each next one
+    maxCities: 10,
+    baseValue: 60,
+    baseChurn: 0.06,
+    baseConversion: 0.05,
+    costPerLead: 6,
+    adSaturation: 150000,
+    contentLeads: 400,
+    organicLeads: 6000,
+    referralRate: 0.06,
+    salesLeadsPerRep: 0,
+    salesCapacity: 0,
+    salesImportance: 0,
+    supportCapacity: 1500,
+    founderSupport: 200,
+    founderLeads: 400,
+    salaries: { eng: 18000, sales: 10000, marketing: 9000, support: 6000 },
+    infraBase: 40000, // training compute, simulation, HD maps
+    infraPerUser: 24, // remote assistance, charging, cleaning, insurance per rider
+    teleop: true,
+    driverlessAt: 60, // below this autonomy, a paid safety driver rides in every car
+    hardwarePerUser: 500, // vehicle + sensors capex per added rider of capacity
+    dataFlywheel: 0.4,
+    safetyRisk: 0.12,
+    overheadPerHead: 2500,
+    brandCost: 10000,
+    qualityDecay: 0.6,
+    difficulty: 2.6, // the long tail of driving edge cases
+    tractionBar: 3000000,
+    minValuation: 30000000,
+    goal: { kind: 'arr', target: 100000000, check: (s) => s.users * s.policy.price * 12 >= 100000000 },
+  },
 };

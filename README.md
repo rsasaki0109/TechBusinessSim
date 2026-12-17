@@ -35,6 +35,7 @@ You found a tech company. Each turn is one month. You decide:
 | 📱 Consumer subscription app | Cheap, high churn, viral, marketing-driven | 100k paying users in 48 months |
 | 🛠️ Bootstrapped indie dev tool | Solo founder, $25k savings, no investors | $30k MRR & profitable in 48 months |
 | 🤖 Physical AI robotics startup | Warehouse robots as a service (RaaS): $90k of robots upfront per site, autonomy improves with fleet data, teleoperation cost falls with autonomy, safety incidents | $30M ARR in 72 months |
+| 🚕 Autonomous driving (robotaxi) | Driverless ride-hailing: safety drivers until autonomy ≥ 60, vehicle capex, city-by-city expansion gated by autonomy (ODD), permit risk | $100M ARR in 84 months |
 
 ## Run locally
 
@@ -81,6 +82,7 @@ test/               node:test unit tests for the engine
 - **Leads** come from founder hustle, paid ads (diminishing returns), marketers' content, brand/organic, referrals and sales reps, all shrinking as the market saturates.
 - **Costs**: payroll, cloud (per customer, worse with debt), overhead per head, marketing, one-off fees, loan repayments.
 - **Physical AI**: each new site costs robot hardware upfront (counted in CAC). A data flywheel adds autonomy as the fleet grows; teleoperation cost per site is × (1.6 − autonomy/100); low autonomy raises the chance of safety incidents. Events cover pilot purgatory, sim-to-real, supply shortages, robot foundation models and humanoid hype.
+- **Autonomous driving**: the market is riders-per-city × cities; launching a city costs mapping/depots and needs higher autonomy each time. Below autonomy 60 a paid safety driver multiplies per-ride cost. Autonomy is harder to improve (long tail). Events: collisions & permit suspension, LiDAR vs camera, HD maps vs map-light, city hearings, automaker deals, long-tail edge cases, driver protests.
 - **Valuation** = ARR × a multiple driven mostly by growth rate. Investor odds depend on traction for the round, growth, quality and brand.
 
 It is a teaching model, not a forecast of any real business — tweak `js/scenarios.js` to explore your own assumptions.

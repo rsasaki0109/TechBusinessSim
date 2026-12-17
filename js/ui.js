@@ -224,6 +224,7 @@ function renderDecisions() {
     <p class="small muted">${t('role.support.load', { users: fmtNum(state.users), cap: fmtNum(support) })}<br>
     ${t('dec.payroll', { amount: E.monthlyPayroll(state) })}<br>${t('dec.hireCost', { fee: sc.salaries.eng * 0.25 * p.salaryLevel, salary: sc.salaries.eng * p.salaryLevel })}</p>
 
+    ${renderCities()}
     <h3>${t('dec.finance')}</h3>
     ${renderFinance()}
     </fieldset>`;
@@ -259,6 +260,12 @@ function renderDecisions() {
       flash(res.ok ? 'good' : 'bad', state.log[state.log.length - 1]);
     }),
   );
+  $('#btn-city')?.addEventListener('click', () => {
+    E.expandCity(state);
+    save();
+    refresh();
+    flash('good', state.log[state.log.length - 1]);
+  });
   $('#btn-loan')?.addEventListener('click', () => {
     E.takeLoan(state, E.maxLoan(state));
     save();
@@ -275,6 +282,28 @@ function softRefresh() {
     renderCharts();
     renderKpis();
   }, 120);
+}
+
+function renderCities() {
+  const sc = SCENARIOS[state.scenario];
+  if (!sc.cityLaunchCost) return '';
+  const can = E.canExpandCity(state);
+  const n = state.cities || 1;
+  let body = '';
+  if (can.ok) body = `<button class="btn sm primary" id="btn-city">${t('dec.cityLaunch', { n: n + 1, amount: E.cityCost(state) })}</button>`;
+  else if (can.reason === 'autonomy') body = `<p class="small">${t('dec.cityNeed', { need: E.cityRequirement(state), q: Math.round(state.quality) })}</p>`;
+  else if (can.reason === 'frozen') body = `<p class="small">${t('dec.cityFrozen', { n: state.permitFreeze })}</p>`;
+  else if (can.reason === 'max') body = `<p class="small muted">${t('dec.cityMax')}</p>`;
+  const driverless = state.quality >= sc.driverlessAt;
+  return `<h3>${t('dec.cities')}</h3>
+    <div class="finance-box">
+      <strong>🏙️ ${t('dec.citiesNow', { n, riders: fmtNum(E.marketSize(state)) })}</strong>
+      <div class="citydots">${Array.from({ length: sc.maxCities }, (_, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('')}</div>
+      ${body}
+      <p class="small ${driverless ? '' : 'muted'}">${driverless ? '✅' : '🧑‍✈️'} ${t('dec.driverless', { need: sc.driverlessAt })}</p>
+      <button class="link small" data-concept="odd">${t('adv.learn')}</button>
+      <button class="link small" data-concept="safetyDrivers">${concept('safetyDrivers').name} →</button>
+    </div>`;
 }
 
 function renderFinance() {
@@ -533,7 +562,9 @@ function currentValues() {
       ? {
           raas: `${fmtMoney(SCENARIOS[state.scenario].hardwarePerUser)} / site, fee ${fmtMoney(state.policy.price)}/mo`,
           dataFlywheel: `${fmtNum(state.users)} sites → autonomy ${Math.round(state.quality)}`,
-          teleop: `autonomy ${Math.round(state.quality)} → ×${(1.6 - state.quality / 100).toFixed(2)}`,
+          teleop: `autonomy ${Math.round(state.quality)} → ×${E.teleopFactor(state).toFixed(2)}`,
+          safetyDrivers: `autonomy ${Math.round(state.quality)} → cost ×${E.teleopFactor(state).toFixed(2)}`,
+          odd: `${state.cities || 1} cities, next needs autonomy ${E.cityRequirement(state)}`,
         }
       : {}),
   };

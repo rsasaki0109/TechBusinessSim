@@ -1,6 +1,6 @@
 // The Advisor: turns the latest metrics into explanations linked to concepts.
 import { SCENARIOS } from './scenarios.js';
-import { runway, perceivedValue, growthRate } from './engine.js';
+import { runway, perceivedValue, growthRate, marketSize, teleopFactor, canExpandCity, cityRequirement, cityCost } from './engine.js';
 
 const RANK = { bad: 0, warn: 1, good: 2, info: 3 };
 
@@ -21,7 +21,7 @@ export function insights(state) {
 
   // Hardware businesses: unit payback on the robots themselves.
   if (sc.hardwarePerUser) {
-    const opCost = sc.infraPerUser * (sc.teleop ? 1.6 - state.quality / 100 : 1) * (1 + state.techDebt / 100) * (state.infraFactor || 1);
+    const opCost = sc.infraPerUser * teleopFactor(state) * (1 + state.techDebt / 100) * (state.infraFactor || 1);
     const gp = state.policy.price - opCost;
     if (gp <= 0) add('bad', 'adv.hwPaybackNever', { gp }, 'teleop');
     else {
@@ -77,9 +77,15 @@ export function insights(state) {
     const margin = (last.profit / last.revenue) * 100;
     if (state.month % 6 === 0) add('info', 'adv.ruleOf40', { s: Math.round(growth + margin) }, 'ruleOf40');
   }
+  if (sc.driverlessAt && state.quality < sc.driverlessAt)
+    add('warn', 'adv.safetyDrivers', { q: Math.round(state.quality), need: sc.driverlessAt }, 'safetyDrivers');
+  if (sc.cityLaunchCost && state.users / marketSize(state) > 0.25) {
+    if (canExpandCity(state).ok) add('info', 'adv.expandReady', { amount: cityCost(state) }, 'odd');
+    else if (state.quality < cityRequirement(state)) add('info', 'adv.expandBlocked', { need: cityRequirement(state) }, 'odd');
+  }
   const engs = state.team.eng + 1;
   if (engs >= 12 && state.month % 4 === 0) add('info', 'adv.brooks', { n: engs }, 'brooks');
-  const sat = state.users / sc.tam;
+  const sat = state.users / marketSize(state);
   if (sat > 0.3) add('info', 'adv.saturation', { p: sat }, 'channels');
 
   return out.sort((a, b) => RANK[a.tone] - RANK[b.tone]);

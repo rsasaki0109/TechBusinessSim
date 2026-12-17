@@ -57,6 +57,7 @@ export function newGame(scenarioId, seed = Date.now()) {
     status: 'playing', // playing | bankrupt | won | ended
     goalReachedMonth: null,
     seenEvents: {},
+    cities: 1, // operating areas (autonomous driving scenario)
   };
   state.history.push(snapshotMetrics(state, null));
   return state;
@@ -182,6 +183,42 @@ export function maxLoan(state) {
   return Math.max(0, Math.round(mrr(state) * 6 - outstanding));
 }
 
+// ---------- Operating areas (autonomous driving): the market is the sum of permitted cities ----------
+export function marketSize(state) {
+  const sc = SCENARIOS[state.scenario];
+  return sc.tam * (sc.cityLaunchCost ? state.cities || 1 : 1);
+}
+export const cityRequirement = (state) => {
+  const sc = SCENARIOS[state.scenario];
+  return Math.min(95, sc.cityAutonomyBase + sc.cityAutonomyStep * ((state.cities || 1) - 1));
+};
+export const cityCost = (state) => Math.round(SCENARIOS[state.scenario].cityLaunchCost * (state.cityCostFactor || 1));
+export function canExpandCity(state) {
+  const sc = SCENARIOS[state.scenario];
+  if (!sc.cityLaunchCost) return { ok: false, reason: 'na' };
+  if ((state.cities || 1) >= sc.maxCities) return { ok: false, reason: 'max' };
+  if (state.quality < cityRequirement(state)) return { ok: false, reason: 'autonomy' };
+  if (state.permitFreeze > 0) return { ok: false, reason: 'frozen' };
+  return { ok: true };
+}
+export function expandCity(state) {
+  if (!canExpandCity(state).ok) return false;
+  state.pendingCosts.push({ key: 'cityLaunch', amount: cityCost(state) });
+  state.cities = (state.cities || 1) + 1;
+  state.brand = clamp(state.brand + 3, 0, 100);
+  state.effects.push({ kind: 'leads', value: 0.3, months: 3 }); // launch buzz
+  state.log.push({ month: state.month, key: 'log.cityLaunch', params: { n: state.cities }, tone: 'good' });
+  return true;
+}
+
+// Remote assistance / safety drivers: cost per customer falls as autonomy rises.
+export function teleopFactor(state) {
+  const sc = SCENARIOS[state.scenario];
+  if (!sc.teleop) return 1;
+  const drivers = sc.driverlessAt && state.quality < sc.driverlessAt ? 1.6 : 1;
+  return (1.6 - state.quality / 100) * drivers;
+}
+
 export function takeLoan(state, amount) {
   amount = Math.min(amount, maxLoan(state));
   if (amount <= 0) return false;
@@ -223,7 +260,7 @@ export function step(state, opts = {}) {
   const debtPts = engOutput * (1 - p.featureFocus / 100);
   // Data flywheel (physical AI): deployed fleets generate training data that improves autonomy.
   const flywheel = (sc.dataFlywheel || 0) * Math.log10(1 + startUsers);
-  const qualityGain = (featurePts * 2.2 + flywheel) / (1 + state.quality / 40);
+  const qualityGain = (featurePts * 2.2 + flywheel) / (1 + state.quality / 40) / (sc.difficulty || 1);
   state.quality = clamp(state.quality + qualityGain - sc.qualityDecay, 0, 100);
   const scaleDebt = Math.max(0, state.users - startUsers) / Math.max(200, sc.tam / 200); // growth strains systems
   state.techDebt = clamp(state.techDebt + featurePts * 1.1 - debtPts * 3 + scaleDebt + 0.3, 0, 100);
@@ -237,7 +274,7 @@ export function step(state, opts = {}) {
   const contentLeads = state.team.marketing * sc.contentLeads * (1 + state.brand / 100);
   const organicLeads = sc.organicLeads * (state.brand / 100) + startUsers * sc.referralRate * (state.quality / 50);
   const salesLeads = state.team.sales * sc.salesLeadsPerRep;
-  const remainingMarket = Math.max(0, 1 - startUsers / sc.tam);
+  const remainingMarket = Math.max(0, 1 - startUsers / marketSize(state));
   const leads = (sc.founderLeads + paidLeads + contentLeads + organicLeads + salesLeads) * remainingMarket * (1 + effectSum(state, 'leads'));
   const salesCoverage = leads > 0 ? Math.min(1, (state.team.sales * sc.salesCapacity) / leads) : 0;
   const conv = sc.baseConversion * convFactor * (1 + sc.salesImportance * salesCoverage) * (state.quality / 50) ** 0.5;
@@ -278,7 +315,7 @@ export function step(state, opts = {}) {
   const revenue = state.users * p.price;
   const payroll = monthlyPayroll(state);
   // Teleoperation: remote operators cover for the robots' gaps, so per-site cost falls as autonomy rises.
-  const autonomyFactor = sc.teleop ? 1.6 - state.quality / 100 : 1;
+  const autonomyFactor = teleopFactor(state);
   const infra = (sc.infraBase + state.users * sc.infraPerUser * autonomyFactor * (1 + state.techDebt / 100)) * (state.infraFactor || 1);
   const hardware = newUsers * (sc.hardwarePerUser || 0) * Math.max(0.5, 1 + effectSum(state, 'hwCost'));
   const overhead = headcount(state) * sc.overheadPerHead;
@@ -315,6 +352,7 @@ export function step(state, opts = {}) {
   state.effects.forEach((e) => (e.months -= 1));
   state.effects = state.effects.filter((e) => e.months > 0);
   if (state.fundraiseCooldown > 0) state.fundraiseCooldown -= 1;
+  if (state.permitFreeze > 0) state.permitFreeze -= 1;
 
   const metrics = {
     revenue, payroll, infra, hardware, overhead, marketing, oneTime, loanCost, costs, profit,
