@@ -2,7 +2,7 @@ name: Test & deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/peaceful-galileo-1f27i3]
   pull_request:
   workflow_dispatch:
 
